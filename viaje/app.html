@@ -25,17 +25,8 @@
     </div>
   </header>
 
-  <nav class="tabs">
-    <a href="#resumen">Resumen</a>
-    <a href="#itinerario">Itinerario</a>
-    <a href="#mapa">Mapa</a>
-    <a href="#comidas">Comidas</a>
-    <a href="#gastos">Gastos</a>
-    <a href="#musica">Música</a>
-  </nav>
-
   <main class="container">
-    <section id="resumen" class="card-group">
+    <section id="resumen" class="pagina">
       <h2>Vuelos</h2>
       <div id="vuelos-lista" class="cards"></div>
 
@@ -46,26 +37,26 @@
       <div id="traslado-card" class="card"></div>
     </section>
 
-    <section id="itinerario" class="card-group">
+    <section id="itinerario" class="pagina">
       <h2>Itinerario día a día</h2>
       <p class="muted">Cualquiera puede editar un día. Se guarda para todos.</p>
       <div id="itinerario-lista" class="itinerario-lista"></div>
     </section>
 
-    <section id="mapa" class="card-group">
+    <section id="mapa" class="pagina">
       <h2>Mapa</h2>
       <div class="map-wrap">
         <iframe id="mapaIframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </section>
 
-    <section id="comidas" class="card-group">
+    <section id="comidas" class="pagina">
       <h2>Comidas</h2>
       <p class="muted">Elegí una opción y mirá cuánto comprar para cubrirla entre los 8.</p>
       <div id="comidas-lista" class="comidas-lista"></div>
     </section>
 
-    <section id="gastos" class="card-group">
+    <section id="gastos" class="pagina">
       <h2>Gastos compartidos</h2>
       <p class="muted">Cargá lo que vas pagando. Al final del viaje, acá abajo se ve quién le debe a quién.</p>
 
@@ -105,7 +96,7 @@
       <div id="lista-gastos" class="lista-gastos"></div>
     </section>
 
-    <section id="musica" class="card-group">
+    <section id="musica" class="pagina">
       <h2>Música</h2>
       <p class="muted">Playlist en conjunto para el viaje.</p>
       <div class="spotify-wrap">
@@ -113,6 +104,33 @@
       </div>
     </section>
   </main>
+
+  <nav class="tabbar">
+    <button type="button" class="tab-item" data-tab="resumen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+      <span>Resumen</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="itinerario">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Itinerario</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="mapa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span>Mapa</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="comidas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Comidas</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="gastos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="17" cy="14" r="1.3"/></svg>
+      <span>Gastos</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="musica">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Música</span>
+    </button>
+  </nav>
 </div>
 
 <script src="datos.js"></script>

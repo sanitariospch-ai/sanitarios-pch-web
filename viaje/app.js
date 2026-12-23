@@ -98,7 +98,28 @@
       borrarSesion();
       location.href = 'index.html';
     });
+    iniciarTabs();
     arrancarApp();
+  }
+
+  function iniciarTabs() {
+    const botones = Array.prototype.slice.call(document.querySelectorAll('.tab-item'));
+    botones.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activarTab(btn.getAttribute('data-tab'));
+      });
+    });
+    activarTab(botones[0].getAttribute('data-tab'));
+  }
+
+  function activarTab(tab) {
+    document.querySelectorAll('.pagina').forEach(function (sec) {
+      sec.classList.toggle('activa', sec.id === tab);
+    });
+    document.querySelectorAll('.tab-item').forEach(function (b) {
+      b.classList.toggle('activo', b.getAttribute('data-tab') === tab);
+    });
+    window.scrollTo(0, 0);
   }
 
   // ---------- Resumen ----------
@@ -122,8 +143,11 @@
       return '<tr><td>' + escapeHtml(c.label) + '</td><td>' + escapeHtml(c.total) + (c.porPersona ? ' <span class="muted">(' + escapeHtml(c.porPersona) + ' c/u)</span>' : '') + '</td></tr>';
     }).join('');
     document.getElementById('airbnb-card').innerHTML =
-      '<p>' + escapeHtml(AIRBNB.direccion) + '</p>' +
-      '<p>Check-in: ' + escapeHtml(AIRBNB.checkin) + ' · Check-out: ' + escapeHtml(AIRBNB.checkout) + '</p>' +
+      '<div class="direccion-row"><span class="info-label">Dirección</span><p>' + escapeHtml(AIRBNB.direccion) + '</p></div>' +
+      '<div class="checkinout-grid">' +
+      '<div class="checkinout-item"><span class="info-label">Check-in</span><strong>' + escapeHtml(AIRBNB.checkin.fecha) + '</strong><span class="checkinout-hora">' + escapeHtml(AIRBNB.checkin.hora) + ' hs</span></div>' +
+      '<div class="checkinout-item"><span class="info-label">Check-out</span><strong>' + escapeHtml(AIRBNB.checkout.fecha) + '</strong><span class="checkinout-hora">' + escapeHtml(AIRBNB.checkout.hora) + ' hs</span></div>' +
+      '</div>' +
       '<a href="' + escapeHtml(AIRBNB.link) + '" target="_blank" rel="noopener" class="btn-secondary">Ver reserva en Airbnb</a>' +
       '<table class="cost-table">' + airbnbCostos + '</table>';
 
@@ -180,6 +204,13 @@
           '<div class="dia-fecha">' + escapeHtml(fechaLegible) + '</div>' +
           '<input type="text" class="dia-titulo" placeholder="Título del día (ej: Playa Geribá)" value="' + escapeHtml(dia.titulo) + '">' +
           '<textarea class="dia-desc" rows="2" placeholder="Notas, plan, horarios...">' + escapeHtml(dia.descripcion) + '</textarea>' +
+          '<div class="noche-grupo">' +
+          '<div class="noche-titulo">Noche</div>' +
+          '<input type="text" class="noche-fiesta" placeholder="¿A qué fiesta/evento ir?" value="' + escapeHtml(dia.noche_fiesta) + '">' +
+          '<div class="noche-fila">' +
+          '<input type="text" class="noche-costo" placeholder="Costo" value="' + escapeHtml(dia.noche_costo) + '">' +
+          '<input type="text" class="noche-lugar" placeholder="Dónde es" value="' + escapeHtml(dia.noche_lugar) + '">' +
+          '</div></div>' +
           '<div class="dia-footer">' +
           '<button type="button" class="btn-guardar-dia">Guardar</button>' +
           '<span class="dia-guardado" hidden>Guardado ✓</span>' +
@@ -192,7 +223,14 @@
           const fecha = card.getAttribute('data-fecha');
           const titulo = card.querySelector('.dia-titulo').value;
           const descripcion = card.querySelector('.dia-desc').value;
-          apiPost({ action: 'actualizar_dia', fecha: fecha, titulo: titulo, descripcion: descripcion, nombre: window.YO }).then(function (res) {
+          const nocheFiesta = card.querySelector('.noche-fiesta').value;
+          const nocheCosto = card.querySelector('.noche-costo').value;
+          const nocheLugar = card.querySelector('.noche-lugar').value;
+          apiPost({
+            action: 'actualizar_dia', fecha: fecha, titulo: titulo, descripcion: descripcion,
+            noche_fiesta: nocheFiesta, noche_costo: nocheCosto, noche_lugar: nocheLugar,
+            nombre: window.YO,
+          }).then(function (res) {
             const aviso = card.querySelector('.dia-guardado');
             if (res && res.ok) {
               aviso.hidden = false;
