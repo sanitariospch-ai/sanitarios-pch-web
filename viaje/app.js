@@ -96,6 +96,7 @@
     document.getElementById('app').hidden = false;
     document.getElementById('saludoUsuario').textContent = 'Hola, ' + nombre;
     window.YO = nombre;
+    window.scrollTo(0, 0);
     arrancarApp();
   }
 
