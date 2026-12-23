@@ -1,0 +1,189 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --ocean: #0d6e7d;
+  --ocean-dark: #084653;
+  --sand: #faf6ee;
+  --sand-card: #ffffff;
+  --coral: #ff6f59;
+  --text: #1c2b2e;
+  --muted: #6b7b7d;
+  --border: #e3ded2;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Inter", Arial, sans-serif;
+  background: var(--sand);
+  color: var(--text);
+}
+h1, h2, .card-label { font-family: "Poppins", "Inter", sans-serif; }
+a { color: var(--ocean); }
+
+.container { max-width: 760px; margin: 0 auto; padding: 0 16px 60px; }
+
+/* ---- Login ---- */
+.login-body {
+  min-height: 100vh; display: grid; place-items: center;
+  background: linear-gradient(160deg, var(--ocean) 0%, var(--ocean-dark) 100%);
+  padding: 20px;
+}
+.login-card {
+  background: var(--sand-card); border-radius: 16px; padding: 32px;
+  width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.25);
+}
+.login-card h1 { margin: 0; font-size: 22px; }
+.login-card label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.login-card input, .login-card select {
+  padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font: inherit; font-size: 15px; color: var(--text);
+}
+.login-card button {
+  padding: 13px; border: none; border-radius: 8px; background: var(--ocean); color: #fff;
+  font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 4px;
+}
+.login-card button:hover { background: var(--ocean-dark); }
+.error { color: var(--coral); font-size: 13px; margin: 0; }
+
+/* ---- Topbar / nav ---- */
+.topbar { background: var(--ocean); color: #fff; }
+.topbar-inner {
+  max-width: 760px; margin: 0 auto; padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.topbar-right { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.link-muted { color: #cfe9ec; text-decoration: none; }
+.link-muted:hover { color: #fff; }
+
+.tabs {
+  position: sticky; top: 0; z-index: 5; background: var(--sand-card);
+  border-bottom: 1px solid var(--border); display: flex; gap: 4px; overflow-x: auto;
+  max-width: 760px; margin: 0 auto; padding: 0 16px;
+}
+.tabs a {
+  padding: 12px 10px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px;
+  white-space: nowrap; border-bottom: 2px solid transparent;
+}
+.tabs a:hover { color: var(--ocean); border-color: var(--ocean); }
+
+/* ---- Sections / cards ---- */
+.card-group { padding: 28px 0; border-bottom: 1px solid var(--border); }
+.card-group:last-child { border-bottom: none; }
+h2 { font-size: 20px; margin: 0 0 14px; }
+.muted { color: var(--muted); font-size: 13.5px; }
+
+.cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.card {
+  background: var(--sand-card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; margin-bottom: 14px;
+}
+.card-label { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ocean); margin-bottom: 8px; font-weight: 700; }
+.card p { margin: 4px 0; font-size: 14.5px; }
+.card-footer { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+.flight-route { display: flex; align-items: center; gap: 14px; }
+.flight-route > div { display: flex; flex-direction: column; }
+.flight-route strong { font-size: 20px; }
+.flight-route span { font-size: 13px; font-weight: 600; }
+.flight-route small { color: var(--muted); font-size: 12px; }
+.flight-arrow { color: var(--coral); font-size: 20px; }
+
+.btn-secondary {
+  display: inline-block; margin: 10px 0; padding: 9px 16px; border-radius: 8px;
+  border: 1.5px solid var(--ocean); color: var(--ocean); text-decoration: none; font-weight: 600; font-size: 13.5px;
+}
+.btn-secondary:hover { background: var(--ocean); color: #fff; }
+
+.cost-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+.cost-table td { padding: 6px 0; border-top: 1px solid var(--border); }
+.cost-table td:last-child { text-align: right; }
+
+/* ---- Itinerario ---- */
+.itinerario-lista { display: flex; flex-direction: column; gap: 10px; }
+.dia-card {
+  background: var(--sand-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.dia-fecha { font-size: 12.5px; font-weight: 700; color: var(--ocean); text-transform: capitalize; }
+.dia-titulo {
+  border: none; border-bottom: 1px solid var(--border); font-family: "Poppins", sans-serif;
+  font-size: 15.5px; font-weight: 600; padding: 4px 0; background: transparent;
+}
+.dia-titulo:focus { outline: none; border-color: var(--ocean); }
+.dia-desc {
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13.5px;
+  resize: vertical;
+}
+.dia-footer { display: flex; align-items: center; gap: 10px; }
+.btn-guardar-dia {
+  border: none; background: var(--ocean); color: #fff; padding: 7px 14px; border-radius: 7px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-guardar-dia:hover { background: var(--ocean-dark); }
+.dia-guardado { color: #1f8a4c; font-size: 13px; font-weight: 600; }
+
+/* ---- Mapa ---- */
+.map-wrap { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.map-wrap iframe { width: 100%; height: 320px; border: none; display: block; }
+
+/* ---- Comidas ---- */
+.comidas-lista { display: flex; flex-direction: column; gap: 8px; }
+.comida-item {
+  background: var(--sand-card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 2px 16px;
+}
+.comida-item summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 13px 0; cursor: pointer; list-style: none; font-weight: 600; font-size: 14.5px;
+}
+.comida-item summary::-webkit-details-marker { display: none; }
+.comida-item summary::after {
+  content: '+'; color: var(--coral); font-size: 20px; font-weight: 700; flex: none;
+}
+.comida-item[open] summary::after { content: '–'; }
+.comida-nota { color: var(--muted); font-weight: 500; font-size: 12.5px; text-align: right; }
+.comida-item ul { margin: 0; padding: 0 0 14px 20px; font-size: 13.5px; color: var(--text); }
+.comida-item li { margin-bottom: 4px; }
+
+/* ---- Música ---- */
+.spotify-wrap iframe { display: block; border: none; width: 100%; }
+
+/* ---- Gastos ---- */
+.form-gasto { display: flex; flex-direction: column; gap: 14px; }
+.form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.form-row label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); flex: 1; min-width: 140px; }
+.monto-field, .moneda-field { flex: none; width: 110px; }
+.form-row input, .form-row select {
+  padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px; font: inherit; font-size: 14px;
+}
+fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px; }
+.checkbox-grid { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.form-gasto button {
+  align-self: flex-start; border: none; background: var(--coral); color: #fff; padding: 11px 22px;
+  border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+.form-gasto button:hover { background: #e85a44; }
+
+.lista-gastos { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.gasto-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--sand-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.gasto-monto { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; }
+.btn-borrar-gasto {
+  border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px;
+  width: 22px; height: 22px; border-radius: 6px;
+}
+.btn-borrar-gasto:hover { background: #fdeceb; color: var(--coral); }
+
+.liquidacion-card { margin-top: 18px; }
+.liquidacion-moneda { margin-bottom: 10px; }
+.liquidacion-moneda ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+
+@media (max-width: 480px) {
+  .flight-route { gap: 10px; }
+}

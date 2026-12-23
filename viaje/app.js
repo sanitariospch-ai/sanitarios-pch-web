@@ -1,0 +1,294 @@
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'viajeBuzios.sesion';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function sinSync() {
+    return !APPS_SCRIPT_URL;
+  }
+
+  function apiGet(accion) {
+    if (sinSync()) return Promise.resolve(null);
+    return fetch(APPS_SCRIPT_URL + '?action=' + encodeURIComponent(accion))
+      .then(function (r) { return r.json(); });
+  }
+
+  function apiPost(payload) {
+    if (sinSync()) return Promise.resolve({ error: 'sync_no_configurado' });
+    return fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    }).then(function (r) { return r.json(); });
+  }
+
+  // ---------- Login ----------
+
+  function sesionActual() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function iniciarLogin() {
+    const select = document.getElementById('loginNombre');
+    select.innerHTML = GRUPO.map(function (n) { return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; }).join('');
+
+    document.getElementById('formLogin').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nombre = select.value;
+      const contrasena = document.getElementById('loginContrasena').value;
+      const error = document.getElementById('loginError');
+      if (contrasena !== CONTRASENA) {
+        error.hidden = false;
+        return;
+      }
+      error.hidden = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ nombre: nombre }));
+      mostrarApp(nombre);
+    });
+
+    document.getElementById('btnSalir').addEventListener('click', function () {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+  }
+
+  function mostrarApp(nombre) {
+    document.getElementById('pantallaLogin').hidden = true;
+    document.getElementById('app').hidden = false;
+    document.getElementById('saludoUsuario').textContent = 'Hola, ' + nombre;
+    window.YO = nombre;
+    arrancarApp();
+  }
+
+  // ---------- Resumen ----------
+
+  function renderResumen() {
+    const vuelosHtml = VUELOS.map(function (v) {
+      return (
+        '<div class="card">' +
+        '<div class="card-label">' + escapeHtml(v.tramo) + ' · ' + escapeHtml(v.fecha) + '</div>' +
+        '<p><strong>' + escapeHtml(v.aerolinea) + '</strong></p>' +
+        '<div class="flight-route">' +
+        '<div><strong>' + escapeHtml(v.salida.hora) + '</strong><span>' + escapeHtml(v.salida.aeropuerto) + '</span><small>' + escapeHtml(v.salida.ciudad) + '</small></div>' +
+        '<div class="flight-arrow">→</div>' +
+        '<div><strong>' + escapeHtml(v.llegada.hora) + '</strong><span>' + escapeHtml(v.llegada.aeropuerto) + '</span><small>' + escapeHtml(v.llegada.ciudad) + '</small></div>' +
+        '</div></div>'
+      );
+    }).join('');
+    document.getElementById('vuelos-lista').innerHTML = vuelosHtml;
+
+    const airbnbCostos = AIRBNB.costos.map(function (c) {
+      return '<tr><td>' + escapeHtml(c.label) + '</td><td>' + escapeHtml(c.total) + (c.porPersona ? ' <span class="muted">(' + escapeHtml(c.porPersona) + ' c/u)</span>' : '') + '</td></tr>';
+    }).join('');
+    document.getElementById('airbnb-card').innerHTML =
+      '<p>' + escapeHtml(AIRBNB.direccion) + '</p>' +
+      '<p>Check-in: ' + escapeHtml(AIRBNB.checkin) + ' · Check-out: ' + escapeHtml(AIRBNB.checkout) + '</p>' +
+      '<a href="' + escapeHtml(AIRBNB.link) + '" target="_blank" rel="noopener" class="btn-secondary">Ver reserva en Airbnb</a>' +
+      '<table class="cost-table">' + airbnbCostos + '</table>';
+
+    const trasladoCostos = TRASLADO.costos.map(function (c) {
+      return '<tr><td>' + escapeHtml(c.label) + '</td><td>' + escapeHtml(c.total) + (c.porPersona ? ' <span class="muted">(' + escapeHtml(c.porPersona) + ' c/u)</span>' : '') + '</td></tr>';
+    }).join('');
+    document.getElementById('traslado-card').innerHTML =
+      '<p>' + escapeHtml(TRASLADO.proveedor) + '</p>' +
+      '<table class="cost-table">' + trasladoCostos + '</table>';
+  }
+
+  // ---------- Mapa / Música ----------
+
+  function renderMapaYMusica() {
+    document.getElementById('mapaIframe').src =
+      'https://www.google.com/maps?q=' + encodeURIComponent(MAPA_QUERY) + '&output=embed';
+    document.getElementById('spotifyIframe').src =
+      'https://open.spotify.com/embed/playlist/' + encodeURIComponent(SPOTIFY_PLAYLIST_ID) + '?utm_source=generator';
+    document.getElementById('spotifyIframe').height = 352;
+  }
+
+  // ---------- Comidas ----------
+
+  function renderComidas() {
+    const html = COMIDAS.map(function (c) {
+      return (
+        '<details class="comida-item">' +
+        '<summary><span>' + escapeHtml(c.nombre) + '</span><span class="comida-nota">' + escapeHtml(c.nota) + '</span></summary>' +
+        '<ul>' + c.compras.map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul>' +
+        '</details>'
+      );
+    }).join('');
+    document.getElementById('comidas-lista').innerHTML = html;
+  }
+
+  // ---------- Itinerario ----------
+
+  function cargarItinerario() {
+    const cont = document.getElementById('itinerario-lista');
+    if (sinSync()) {
+      cont.innerHTML = '<p class="muted">La sincronización del itinerario todavía no está configurada.</p>';
+      return;
+    }
+    cont.innerHTML = '<p class="muted">Cargando…</p>';
+    apiGet('itinerario').then(function (data) {
+      if (!data || !data.dias) {
+        cont.innerHTML = '<p class="error">No se pudo cargar el itinerario.</p>';
+        return;
+      }
+      cont.innerHTML = data.dias.map(function (dia) {
+        const fechaLegible = new Date(dia.fecha + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+        return (
+          '<div class="dia-card" data-fecha="' + escapeHtml(dia.fecha) + '">' +
+          '<div class="dia-fecha">' + escapeHtml(fechaLegible) + '</div>' +
+          '<input type="text" class="dia-titulo" placeholder="Título del día (ej: Playa Geribá)" value="' + escapeHtml(dia.titulo) + '">' +
+          '<textarea class="dia-desc" rows="2" placeholder="Notas, plan, horarios...">' + escapeHtml(dia.descripcion) + '</textarea>' +
+          '<div class="dia-footer">' +
+          '<button type="button" class="btn-guardar-dia">Guardar</button>' +
+          '<span class="dia-guardado" hidden>Guardado ✓</span>' +
+          '</div></div>'
+        );
+      }).join('');
+
+      cont.querySelectorAll('.dia-card').forEach(function (card) {
+        card.querySelector('.btn-guardar-dia').addEventListener('click', function () {
+          const fecha = card.getAttribute('data-fecha');
+          const titulo = card.querySelector('.dia-titulo').value;
+          const descripcion = card.querySelector('.dia-desc').value;
+          apiPost({ action: 'actualizar_dia', fecha: fecha, titulo: titulo, descripcion: descripcion, nombre: window.YO }).then(function (res) {
+            const aviso = card.querySelector('.dia-guardado');
+            if (res && res.ok) {
+              aviso.hidden = false;
+              setTimeout(function () { aviso.hidden = true; }, 2000);
+            }
+          });
+        });
+      });
+    });
+  }
+
+  // ---------- Gastos ----------
+
+  function inicializarFormularioGasto() {
+    const selectPagado = document.getElementById('g-pagado-por');
+    selectPagado.innerHTML = GRUPO.map(function (n) { return '<option value="' + escapeHtml(n) + '"' + (n === window.YO ? ' selected' : '') + '>' + escapeHtml(n) + '</option>'; }).join('');
+
+    const cont = document.getElementById('g-participantes');
+    cont.innerHTML = GRUPO.map(function (n) {
+      return (
+        '<label class="checkbox-item"><input type="checkbox" value="' + escapeHtml(n) + '" checked> ' + escapeHtml(n) + '</label>'
+      );
+    }).join('');
+
+    document.getElementById('form-gasto').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const descripcion = document.getElementById('g-descripcion').value;
+      const monto = document.getElementById('g-monto').value;
+      const moneda = document.getElementById('g-moneda').value;
+      const pagadoPor = selectPagado.value;
+      const participantes = Array.prototype.slice.call(cont.querySelectorAll('input:checked')).map(function (i) { return i.value; });
+
+      apiPost({
+        action: 'agregar_gasto',
+        descripcion: descripcion,
+        monto: monto,
+        moneda: moneda,
+        pagado_por: pagadoPor,
+        participantes: participantes,
+      }).then(function (res) {
+        if (res && res.ok) {
+          document.getElementById('form-gasto').reset();
+          cargarGastos();
+        } else {
+          alert((res && res.error) || 'No se pudo agregar el gasto.');
+        }
+      });
+    });
+  }
+
+  const FORMATEADORES = {
+    ARS: new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }),
+    USD: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }),
+    BRL: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 }),
+  };
+  function formatMonto(monto, moneda) {
+    const f = FORMATEADORES[moneda];
+    return f ? f.format(monto) : (moneda + ' ' + monto);
+  }
+
+  function cargarGastos() {
+    const lista = document.getElementById('lista-gastos');
+    const liquidacionDiv = document.getElementById('liquidacion');
+    if (sinSync()) {
+      lista.innerHTML = '';
+      liquidacionDiv.innerHTML = '<p class="muted">La sincronización de gastos todavía no está configurada.</p>';
+      return;
+    }
+    apiGet('gastos').then(function (data) {
+      if (!data || !data.gastos) {
+        lista.innerHTML = '<p class="error">No se pudieron cargar los gastos.</p>';
+        return;
+      }
+
+      lista.innerHTML = data.gastos.map(function (g) {
+        const puedeBorrar = g.pagado_por === window.YO;
+        return (
+          '<div class="gasto-item">' +
+          '<div><strong>' + escapeHtml(g.descripcion) + '</strong><br>' +
+          '<span class="muted">Pagó ' + escapeHtml(g.pagado_por) + ' · entre ' + g.participantes.length + ' personas</span></div>' +
+          '<div class="gasto-monto">' + formatMonto(g.monto, g.moneda) +
+          (puedeBorrar ? ' <button type="button" class="btn-borrar-gasto" data-id="' + g.id + '">✕</button>' : '') +
+          '</div></div>'
+        );
+      }).join('');
+
+      lista.querySelectorAll('.btn-borrar-gasto').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!confirm('¿Borrar este gasto?')) return;
+          apiPost({ action: 'borrar_gasto', id: Number(btn.getAttribute('data-id')), nombre: window.YO }).then(function (res) {
+            if (res && res.ok) cargarGastos();
+            else alert((res && res.error) || 'No se pudo borrar.');
+          });
+        });
+      });
+
+      const monedas = Object.keys(data.liquidacion || {});
+      if (monedas.length === 0) {
+        liquidacionDiv.innerHTML = '<p class="muted">Todavía no hay nada para liquidar.</p>';
+        return;
+      }
+      liquidacionDiv.innerHTML = '<div class="card liquidacion-card"><h3>Quién le debe a quién</h3>' +
+        monedas.map(function (moneda) {
+          const movs = data.liquidacion[moneda];
+          return '<div class="liquidacion-moneda"><strong>' + escapeHtml(moneda) + '</strong><ul>' +
+            movs.map(function (m) { return '<li>' + escapeHtml(m.de) + ' → ' + escapeHtml(m.a) + ': ' + formatMonto(m.monto, moneda) + '</li>'; }).join('') +
+            '</ul></div>';
+        }).join('') + '</div>';
+    });
+  }
+
+  // ---------- Arranque ----------
+
+  function arrancarApp() {
+    renderResumen();
+    renderMapaYMusica();
+    renderComidas();
+    cargarItinerario();
+    inicializarFormularioGasto();
+    cargarGastos();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    iniciarLogin();
+    const sesion = sesionActual();
+    if (sesion && sesion.nombre && GRUPO.indexOf(sesion.nombre) !== -1) {
+      mostrarApp(sesion.nombre);
+    }
+  });
+})();
