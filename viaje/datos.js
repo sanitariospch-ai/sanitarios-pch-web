@@ -25,8 +25,8 @@ const VUELOS = [
 
 const AIRBNB = {
   direccion: 'Rua das Conchas, Casa 5 - Condomínio Kailua, Búzios, RJ, 28950-000, Brasil',
-  checkin: '12/1 a las 16:00',
-  checkout: '22/1 a las 10:00',
+  checkin: { fecha: '12 de enero', hora: '16:00' },
+  checkout: { fecha: '22 de enero', hora: '10:00' },
   link: 'https://www.airbnb.com.ar/trips/v1/1766965698319231471',
   costos: [
     { label: 'Alquiler total', total: '3051 USD', porPersona: '382 USD' },
