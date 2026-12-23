@@ -70,12 +70,7 @@
       }
       error.hidden = true;
       guardarSesion(nombre);
-      mostrarApp(nombre);
-    });
-
-    document.getElementById('btnSalir').addEventListener('click', function () {
-      borrarSesion();
-      location.reload();
+      location.href = 'app.html';
     });
 
     const campoContrasena = document.getElementById('loginContrasena');
@@ -91,12 +86,18 @@
     });
   }
 
-  function mostrarApp(nombre) {
-    document.getElementById('pantallaLogin').hidden = true;
-    document.getElementById('app').hidden = false;
-    document.getElementById('saludoUsuario').textContent = 'Hola, ' + nombre;
-    window.YO = nombre;
-    window.scrollTo(0, 0);
+  function iniciarApp() {
+    const sesion = sesionActual();
+    if (!sesion || !sesion.nombre || GRUPO.indexOf(sesion.nombre) === -1) {
+      location.href = 'index.html';
+      return;
+    }
+    window.YO = sesion.nombre;
+    document.getElementById('saludoUsuario').textContent = 'Hola, ' + sesion.nombre;
+    document.getElementById('btnSalir').addEventListener('click', function () {
+      borrarSesion();
+      location.href = 'index.html';
+    });
     arrancarApp();
   }
 
@@ -315,10 +316,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    iniciarLogin();
-    const sesion = sesionActual();
-    if (sesion && sesion.nombre && GRUPO.indexOf(sesion.nombre) !== -1) {
-      mostrarApp(sesion.nombre);
+    if (document.getElementById('formLogin')) {
+      iniciarLogin();
+      const sesion = sesionActual();
+      if (sesion && sesion.nombre && GRUPO.indexOf(sesion.nombre) !== -1) {
+        location.href = 'app.html';
+      }
+    } else if (document.getElementById('app')) {
+      iniciarApp();
     }
   });
 })();

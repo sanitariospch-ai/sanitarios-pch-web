@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Viaje a Búzios 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <strong>Viaje a Búzios</strong>
+        <span class="muted"> · 12 al 22 de enero, 2027</span>
+      </div>
+      <div class="topbar-right">
+        <span id="saludoUsuario"></span>
+        <button type="button" id="btnSalir" class="link-muted" style="background:none;border:none;cursor:pointer;font:inherit;">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <a href="#resumen">Resumen</a>
+    <a href="#itinerario">Itinerario</a>
+    <a href="#mapa">Mapa</a>
+    <a href="#comidas">Comidas</a>
+    <a href="#gastos">Gastos</a>
+    <a href="#musica">Música</a>
+  </nav>
+
+  <main class="container">
+    <section id="resumen" class="card-group">
+      <h2>Vuelos</h2>
+      <div id="vuelos-lista" class="cards"></div>
+
+      <h2>Airbnb</h2>
+      <div id="airbnb-card" class="card"></div>
+
+      <h2>Traslado (Río → Búzios → Río)</h2>
+      <div id="traslado-card" class="card"></div>
+    </section>
+
+    <section id="itinerario" class="card-group">
+      <h2>Itinerario día a día</h2>
+      <p class="muted">Cualquiera puede editar un día. Se guarda para todos.</p>
+      <div id="itinerario-lista" class="itinerario-lista"></div>
+    </section>
+
+    <section id="mapa" class="card-group">
+      <h2>Mapa</h2>
+      <div class="map-wrap">
+        <iframe id="mapaIframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+    <section id="comidas" class="card-group">
+      <h2>Comidas</h2>
+      <p class="muted">Elegí una opción y mirá cuánto comprar para cubrirla entre los 8.</p>
+      <div id="comidas-lista" class="comidas-lista"></div>
+    </section>
+
+    <section id="gastos" class="card-group">
+      <h2>Gastos compartidos</h2>
+      <p class="muted">Cargá lo que vas pagando. Al final del viaje, acá abajo se ve quién le debe a quién.</p>
+
+      <form id="form-gasto" class="card form-gasto">
+        <div class="form-row">
+          <label>
+            Descripción
+            <input type="text" id="g-descripcion" required placeholder="Ej: supermercado, nafta, almuerzo playa">
+          </label>
+          <label class="monto-field">
+            Monto
+            <input type="number" id="g-monto" required min="0" step="0.01">
+          </label>
+          <label class="moneda-field">
+            Moneda
+            <select id="g-moneda">
+              <option value="ARS">ARS</option>
+              <option value="BRL">BRL</option>
+              <option value="USD">USD</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Pagado por
+            <select id="g-pagado-por"></select>
+          </label>
+        </div>
+        <fieldset>
+          <legend>¿Entre quiénes se divide?</legend>
+          <div id="g-participantes" class="checkbox-grid"></div>
+        </fieldset>
+        <button type="submit">Agregar gasto</button>
+      </form>
+
+      <div id="liquidacion"></div>
+      <div id="lista-gastos" class="lista-gastos"></div>
+    </section>
+
+    <section id="musica" class="card-group">
+      <h2>Música</h2>
+      <p class="muted">Playlist en conjunto para el viaje.</p>
+      <div class="spotify-wrap">
+        <iframe id="spotifyIframe" loading="lazy" allow="encrypted-media"></iframe>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="datos.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
