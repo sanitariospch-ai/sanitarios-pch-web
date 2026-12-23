@@ -21,7 +21,10 @@
     </label>
     <label>
       Contraseña
-      <input type="password" id="loginContrasena" required autocomplete="current-password">
+      <span class="password-field">
+        <input type="password" id="loginContrasena" required autocomplete="current-password">
+        <button type="button" id="btnVerContrasena" class="btn-ver-contrasena" aria-label="Mostrar contraseña">👁️</button>
+      </span>
     </label>
     <button type="submit">Entrar</button>
     <p id="loginError" class="error" hidden>Contraseña incorrecta.</p>

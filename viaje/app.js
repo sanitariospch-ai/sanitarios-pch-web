@@ -60,6 +60,14 @@
       localStorage.removeItem(STORAGE_KEY);
       location.reload();
     });
+
+    const campoContrasena = document.getElementById('loginContrasena');
+    document.getElementById('btnVerContrasena').addEventListener('click', function () {
+      const verla = campoContrasena.type === 'password';
+      campoContrasena.type = verla ? 'text' : 'password';
+      this.textContent = verla ? '🙈' : '👁️';
+      this.setAttribute('aria-label', verla ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
   }
 
   function mostrarApp(nombre) {
