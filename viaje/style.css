@@ -50,10 +50,12 @@ a { color: var(--ocean); }
 .password-field { position: relative; display: block; }
 .password-field input { width: 100%; padding-right: 38px; }
 .btn-ver-contrasena {
-  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-  border: none; background: transparent; cursor: pointer; font-size: 17px;
-  padding: 4px 6px; line-height: 1;
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; cursor: pointer; color: var(--muted);
+  padding: 6px; line-height: 1; display: flex; align-items: center; border-radius: 6px;
 }
+.btn-ver-contrasena:hover { color: var(--ocean); }
+.btn-ver-contrasena svg.oculto { display: none; }
 
 /* ---- Topbar / nav ---- */
 .topbar { background: var(--ocean); color: #fff; }
