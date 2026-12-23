@@ -163,7 +163,8 @@
 
   function renderMapaYMusica() {
     document.getElementById('mapaIframe').src =
-      'https://www.google.com/maps?q=' + encodeURIComponent(MAPA_QUERY) + '&output=embed';
+      'https://www.google.com/maps?saddr=' + encodeURIComponent(MAPA_ORIGEN) +
+      '&daddr=' + encodeURIComponent(MAPA_QUERY) + '&output=embed';
     document.getElementById('spotifyIframe').src =
       'https://open.spotify.com/embed/playlist/' + encodeURIComponent(SPOTIFY_PLAYLIST_ID) + '?utm_source=generator';
     document.getElementById('spotifyIframe').height = 352;
@@ -197,20 +198,25 @@
         cont.innerHTML = '<p class="error">No se pudo cargar el itinerario.</p>';
         return;
       }
+      const ultimaFecha = data.dias.length ? data.dias[data.dias.length - 1].fecha : null;
+
       cont.innerHTML = data.dias.map(function (dia) {
         const fechaLegible = new Date(dia.fecha + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+        const esUltimoDia = dia.fecha === ultimaFecha;
         return (
           '<div class="dia-card" data-fecha="' + escapeHtml(dia.fecha) + '">' +
           '<div class="dia-fecha">' + escapeHtml(fechaLegible) + '</div>' +
           '<input type="text" class="dia-titulo" placeholder="Título del día (ej: Playa Geribá)" value="' + escapeHtml(dia.titulo) + '">' +
           '<textarea class="dia-desc" rows="2" placeholder="Notas, plan, horarios...">' + escapeHtml(dia.descripcion) + '</textarea>' +
-          '<div class="noche-grupo">' +
-          '<div class="noche-titulo">Noche</div>' +
-          '<input type="text" class="noche-fiesta" placeholder="¿A qué fiesta/evento ir?" value="' + escapeHtml(dia.noche_fiesta) + '">' +
-          '<div class="noche-fila">' +
-          '<input type="text" class="noche-costo" placeholder="Costo" value="' + escapeHtml(dia.noche_costo) + '">' +
-          '<input type="text" class="noche-lugar" placeholder="Dónde es" value="' + escapeHtml(dia.noche_lugar) + '">' +
-          '</div></div>' +
+          (esUltimoDia ? '' :
+            '<div class="noche-grupo">' +
+            '<div class="noche-titulo">Noche</div>' +
+            '<input type="text" class="noche-fiesta" placeholder="¿A qué fiesta/evento ir?" value="' + escapeHtml(dia.noche_fiesta) + '">' +
+            '<div class="noche-fila">' +
+            '<input type="text" class="noche-costo" placeholder="Costo" value="' + escapeHtml(dia.noche_costo) + '">' +
+            '<input type="text" class="noche-lugar" placeholder="Dónde es" value="' + escapeHtml(dia.noche_lugar) + '">' +
+            '</div></div>'
+          ) +
           '<div class="dia-footer">' +
           '<button type="button" class="btn-guardar-dia">Guardar</button>' +
           '<span class="dia-guardado" hidden>Guardado ✓</span>' +
@@ -223,12 +229,14 @@
           const fecha = card.getAttribute('data-fecha');
           const titulo = card.querySelector('.dia-titulo').value;
           const descripcion = card.querySelector('.dia-desc').value;
-          const nocheFiesta = card.querySelector('.noche-fiesta').value;
-          const nocheCosto = card.querySelector('.noche-costo').value;
-          const nocheLugar = card.querySelector('.noche-lugar').value;
+          const campoFiesta = card.querySelector('.noche-fiesta');
+          const campoCosto = card.querySelector('.noche-costo');
+          const campoLugar = card.querySelector('.noche-lugar');
           apiPost({
             action: 'actualizar_dia', fecha: fecha, titulo: titulo, descripcion: descripcion,
-            noche_fiesta: nocheFiesta, noche_costo: nocheCosto, noche_lugar: nocheLugar,
+            noche_fiesta: campoFiesta ? campoFiesta.value : '',
+            noche_costo: campoCosto ? campoCosto.value : '',
+            noche_lugar: campoLugar ? campoLugar.value : '',
             nombre: window.YO,
           }).then(function (res) {
             const aviso = card.querySelector('.dia-guardado');

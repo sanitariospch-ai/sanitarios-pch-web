@@ -44,6 +44,7 @@ const TRASLADO = {
   ],
 };
 
+const MAPA_ORIGEN = 'Aeroporto Internacional do Rio de Janeiro-Galeão (GIG), Rio de Janeiro, Brasil';
 const MAPA_QUERY = 'Rua das Conchas, Búzios, RJ, Brasil';
 
 const SPOTIFY_PLAYLIST_ID = '7azycKBsrAUJAChPi0zAY7';
@@ -67,5 +68,5 @@ const COMIDAS = [
   { nombre: 'Arroz con atún', nota: 'Requiere cocinar', compras: ['1 kg de arroz', '6-8 latas de atún', '1 cebolla', '2 latas de choclo o arvejas (opcional)', 'Aceite y condimentos'] },
   { nombre: 'Salchichas con puré', nota: 'Requiere cocinar', compras: ['2 paquetes grandes de salchichas (16 u., 2 por persona)', '2 kg de papas (o 4 cajas de puré instantáneo)', 'Manteca y leche para el puré'] },
   { nombre: 'Milanesas con ensalada', nota: 'Milanesas ya hechas o para freír', compras: ['16 milanesas de carne o pollo (2 por persona)', 'Lechuga, tomate y cebolla', 'Limón'] },
-  { nombre: 'Tarta de jamón y queso', nota: 'Compradas o caseras', compras: ['3-4 tartas grandes compradas (o 4 tapas de tarta + 500 g jamón + 500 g queso + 8-10 huevos si se hacen caseras)'] },
+  { nombre: 'Tarta de jamón y queso', nota: 'Masa comprada (prearmada)', compras: ['3-4 tartas grandes de jamón y queso, con masa comprada (prearmada), listas para horno'] },
 ];
