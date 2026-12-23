@@ -38,6 +38,23 @@
     }
   }
 
+  function guardarSesion(nombre) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ nombre: nombre }));
+    } catch (e) {
+      // Modo privado/incógnito u otro bloqueo de almacenamiento: seguimos
+      // igual, solo que no va a recordar la sesión en el próximo ingreso.
+    }
+  }
+
+  function borrarSesion() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      // Nada que limpiar si el almacenamiento está bloqueado.
+    }
+  }
+
   function iniciarLogin() {
     const select = document.getElementById('loginNombre');
     select.innerHTML = GRUPO.map(function (n) { return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; }).join('');
@@ -52,21 +69,25 @@
         return;
       }
       error.hidden = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ nombre: nombre }));
+      guardarSesion(nombre);
       mostrarApp(nombre);
     });
 
     document.getElementById('btnSalir').addEventListener('click', function () {
-      localStorage.removeItem(STORAGE_KEY);
+      borrarSesion();
       location.reload();
     });
 
     const campoContrasena = document.getElementById('loginContrasena');
-    document.getElementById('btnVerContrasena').addEventListener('click', function () {
+    const botonVerContrasena = document.getElementById('btnVerContrasena');
+    const iconoAbierto = botonVerContrasena.querySelector('.icono-ojo-abierto');
+    const iconoCerrado = botonVerContrasena.querySelector('.icono-ojo-cerrado');
+    botonVerContrasena.addEventListener('click', function () {
       const verla = campoContrasena.type === 'password';
       campoContrasena.type = verla ? 'text' : 'password';
-      this.textContent = verla ? '🙈' : '👁️';
-      this.setAttribute('aria-label', verla ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      iconoAbierto.classList.toggle('oculto', verla);
+      iconoCerrado.classList.toggle('oculto', !verla);
+      botonVerContrasena.setAttribute('aria-label', verla ? 'Ocultar contraseña' : 'Mostrar contraseña');
     });
   }
 
