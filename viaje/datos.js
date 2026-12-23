@@ -44,6 +44,11 @@ const TRASLADO = {
   ],
 };
 
+// Pagos pendientes por persona, a confirmar con el organizador (al 28/12).
+const PAGO_ALQUILER_PP = { monto: 164, moneda: 'USD', vencimiento: '28 de diciembre' };
+const PAGO_SENA_TRASLADO_PP = { monto: 19304, moneda: 'ARS' };
+const PAGO_TRASLADO_TOTAL_PP = { montoArs: 73304, montoBrl: 237.5 };
+
 const MAPA_ORIGEN = 'Aeroporto Internacional do Rio de Janeiro-Galeão (GIG), Rio de Janeiro, Brasil';
 const MAPA_QUERY = 'Rua das Conchas, Búzios, RJ, Brasil';
 
