@@ -350,6 +350,121 @@
     });
   }
 
+  // ---------- Pagos pendientes ----------
+
+  function renderPagosInfo() {
+    document.getElementById('pagos-info-card').innerHTML =
+      '<table class="cost-table">' +
+      '<tr><td>Resto del alquiler (vence el ' + escapeHtml(PAGO_ALQUILER_PP.vencimiento) + ')</td><td>' + formatMonto(PAGO_ALQUILER_PP.monto, PAGO_ALQUILER_PP.moneda) + ' c/u</td></tr>' +
+      '<tr><td>Seña del traslado (ya adelantada por el organizador)</td><td>' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ' c/u</td></tr>' +
+      '<tr><td>Traslado completo (en vez de seña + resto después)</td><td>≈ ' + formatMonto(PAGO_TRASLADO_TOTAL_PP.montoArs, 'ARS') + ' c/u <span class="muted">(' + PAGO_TRASLADO_TOTAL_PP.montoBrl + ' Reales)</span></td></tr>' +
+      '</table>';
+  }
+
+  function cargarPagos() {
+    const cont = document.getElementById('pagos-lista');
+    if (sinSync()) {
+      cont.innerHTML = '<p class="muted">La sincronización de pagos todavía no está configurada.</p>';
+      return;
+    }
+    cont.innerHTML = '<p class="muted">Cargando…</p>';
+    apiGet('pagos').then(function (data) {
+      if (!data || !data.pagos) {
+        cont.innerHTML = '<p class="error">No se pudieron cargar los pagos.</p>';
+        return;
+      }
+
+      cont.innerHTML = data.pagos.map(function (p) {
+        const esYo = p.nombre === window.YO;
+        const chipAlquiler = p.alquiler_pagado ? '<span class="pago-chip ok">Alquiler ✓</span>' : '<span class="pago-chip">Alquiler pendiente</span>';
+        const textoTraslado = p.traslado_estado === 'total' ? 'Traslado completo ✓' : (p.traslado_estado === 'sena' ? 'Pagó la seña' : 'Traslado pendiente');
+        const chipTraslado = '<span class="pago-chip' + (p.traslado_estado ? ' ok' : '') + '">' + textoTraslado + '</span>';
+
+        if (!esYo) {
+          return (
+            '<div class="pago-item">' +
+            '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + '</span></div>' +
+            '<div>' + chipAlquiler + ' ' + chipTraslado + '</div>' +
+            (p.monto_informado ? '<span class="muted">Informó: ' + escapeHtml(p.monto_informado) + '</span>' : '') +
+            '</div>'
+          );
+        }
+
+        return (
+          '<div class="pago-item pago-item-propio">' +
+          '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + ' (vos)</span></div>' +
+          '<label><input type="checkbox" class="pago-alquiler-check"' + (p.alquiler_pagado ? ' checked' : '') + '> Ya pagué el alquiler</label>' +
+          '<label>Traslado' +
+          '<select class="pago-traslado-select">' +
+          '<option value="">No pagado todavía</option>' +
+          '<option value="sena"' + (p.traslado_estado === 'sena' ? ' selected' : '') + '>Pagué la seña</option>' +
+          '<option value="total"' + (p.traslado_estado === 'total' ? ' selected' : '') + '>Pagué el traslado completo</option>' +
+          '</select></label>' +
+          '<div class="monto-informado-row">' +
+          '<span class="info-label">¿Cuánto pagaste? (opcional, para tu registro)</span>' +
+          '<input type="text" class="pago-monto-input" placeholder="Ej: 204 USD" value="' + escapeHtml(p.monto_informado) + '">' +
+          '</div>' +
+          '<div class="dia-footer">' +
+          '<button type="button" class="btn-guardar-pago btn-guardar-dia">Guardar</button>' +
+          '<span class="dia-guardado pago-guardado" hidden>Guardado ✓</span>' +
+          '</div></div>'
+        );
+      }).join('');
+
+      const propio = cont.querySelector('.pago-item-propio');
+      if (propio) {
+        propio.querySelector('.btn-guardar-pago').addEventListener('click', function () {
+          const alquilerPagado = propio.querySelector('.pago-alquiler-check').checked;
+          const trasladoEstado = propio.querySelector('.pago-traslado-select').value;
+          const montoInformado = propio.querySelector('.pago-monto-input').value;
+          apiPost({
+            action: 'actualizar_pago', nombre: window.YO,
+            alquiler_pagado: alquilerPagado, traslado_estado: trasladoEstado, monto_informado: montoInformado,
+          }).then(function (res) {
+            if (res && res.ok) {
+              const aviso = propio.querySelector('.pago-guardado');
+              aviso.hidden = false;
+              setTimeout(function () { aviso.hidden = true; }, 2000);
+            } else {
+              alert((res && res.error) || 'No se pudo guardar.');
+            }
+          });
+        });
+      }
+    });
+  }
+
+  // ---------- Calculadora de cambio ----------
+
+  function iniciarCalculadora() {
+    const montoInput = document.getElementById('calc-monto');
+    const deSelect = document.getElementById('calc-de');
+    const aSelect = document.getElementById('calc-a');
+    const tasaInput = document.getElementById('calc-tasa');
+    const deLabel = document.getElementById('calc-de-label');
+    const aLabel = document.getElementById('calc-a-label');
+    const resultado = document.getElementById('calc-resultado');
+
+    function actualizarLabels() {
+      deLabel.textContent = deSelect.value;
+      aLabel.textContent = aSelect.value;
+    }
+
+    function calcular() {
+      const monto = parseFloat(montoInput.value);
+      const tasa = parseFloat(tasaInput.value);
+      if (!(monto >= 0) || !(tasa > 0)) {
+        resultado.textContent = '';
+        return;
+      }
+      resultado.textContent = formatMonto(monto, deSelect.value) + ' = ' + formatMonto(monto * tasa, aSelect.value);
+    }
+
+    [montoInput, tasaInput].forEach(function (el) { el.addEventListener('input', calcular); });
+    [deSelect, aSelect].forEach(function (el) { el.addEventListener('change', function () { actualizarLabels(); calcular(); }); });
+    actualizarLabels();
+  }
+
   // ---------- Arranque ----------
 
   function arrancarApp() {
@@ -359,6 +474,9 @@
     cargarItinerario();
     inicializarFormularioGasto();
     cargarGastos();
+    renderPagosInfo();
+    cargarPagos();
+    iniciarCalculadora();
   }
 
   document.addEventListener('DOMContentLoaded', function () {

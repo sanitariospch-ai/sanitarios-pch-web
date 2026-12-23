@@ -35,6 +35,12 @@
 
       <h2>Traslado (Río → Búzios → Río)</h2>
       <div id="traslado-card" class="card"></div>
+
+      <h2>Mapa</h2>
+      <p class="muted">Trayecto desde el aeropuerto Galeão (GIG) hasta el Airbnb.</p>
+      <div class="map-wrap">
+        <iframe id="mapaIframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
     </section>
 
     <section id="itinerario" class="pagina">
@@ -43,18 +49,50 @@
       <div id="itinerario-lista" class="itinerario-lista"></div>
     </section>
 
-    <section id="mapa" class="pagina">
-      <h2>Mapa</h2>
-      <p class="muted">Trayecto desde el aeropuerto Galeão (GIG) hasta el Airbnb.</p>
-      <div class="map-wrap">
-        <iframe id="mapaIframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-    </section>
-
     <section id="comidas" class="pagina">
       <h2>Comidas</h2>
       <p class="muted">Elegí una opción y mirá cuánto comprar para cubrirla entre los 8.</p>
       <div id="comidas-lista" class="comidas-lista"></div>
+    </section>
+
+    <section id="pagos" class="pagina">
+      <h2>Pagos pendientes (alquiler y traslado)</h2>
+      <div id="pagos-info-card" class="card"></div>
+      <p class="muted">Marcá acá lo que ya pagaste. Los demás ven tu estado pero no lo pueden editar.</p>
+      <div id="pagos-lista" class="pagos-lista"></div>
+
+      <h2>Calculadora de cambio</h2>
+      <div class="card calculadora-card">
+        <div class="form-row">
+          <label class="monto-field">
+            Monto
+            <input type="number" id="calc-monto" step="0.01" placeholder="0">
+          </label>
+          <label>
+            De
+            <select id="calc-de">
+              <option value="ARS">ARS</option>
+              <option value="USD">USD</option>
+              <option value="BRL">BRL</option>
+            </select>
+          </label>
+          <label>
+            A
+            <select id="calc-a">
+              <option value="USD">USD</option>
+              <option value="ARS">ARS</option>
+              <option value="BRL">BRL</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Tipo de cambio: 1 <span id="calc-de-label">ARS</span> =
+          <input type="number" id="calc-tasa" step="0.0001" placeholder="Ej: tu cotización del día">
+          <span id="calc-a-label">USD</span>
+        </label>
+        <p class="muted">Poné vos la cotización del día (blue, oficial, o la que usen entre ustedes) — no usamos una fija porque cambia todo el tiempo.</p>
+        <div id="calc-resultado" class="calc-resultado"></div>
+      </div>
     </section>
 
     <section id="gastos" class="pagina">
@@ -115,10 +153,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       <span>Itinerario</span>
     </button>
-    <button type="button" class="tab-item" data-tab="mapa">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      <span>Mapa</span>
-    </button>
     <button type="button" class="tab-item" data-tab="comidas">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
       <span>Comidas</span>
@@ -126,6 +160,10 @@
     <button type="button" class="tab-item" data-tab="gastos">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2"/><circle cx="17" cy="14" r="1.3"/></svg>
       <span>Gastos</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="pagos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5"/></svg>
+      <span>Pagos</span>
     </button>
     <button type="button" class="tab-item" data-tab="musica">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
