@@ -480,7 +480,7 @@
 
     document.getElementById('pagos-bancarios-card').innerHTML =
       '<div class="banco-bloque">' +
-      '<span class="badge-mercadopago">Mercado Pago</span>' +
+      '<span class="badge-mercadopago">Mercado Pago</span> <strong>· Cuenta en pesos argentinos</strong>' +
       '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.alias) + '</strong></p>' +
       '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.ars.titular) + '</p>' +
       '</div>' +
