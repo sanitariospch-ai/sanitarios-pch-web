@@ -43,7 +43,8 @@
   function apiGet(accion) {
     if (sinSync()) return Promise.resolve(null);
     return fetch(APPS_SCRIPT_URL + '?action=' + encodeURIComponent(accion))
-      .then(function (r) { return r.json(); });
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { error: 'No se pudo conectar. Revisá tu conexión e intentá de nuevo.' }; });
   }
 
   function apiPost(payload) {
@@ -52,7 +53,8 @@
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
-    }).then(function (r) { return r.json(); });
+    }).then(function (r) { return r.json(); })
+      .catch(function () { return { error: 'No se pudo conectar. Revisá tu conexión e intentá de nuevo.' }; });
   }
 
   // ---------- Login ----------
@@ -318,15 +320,15 @@
     });
   }
 
-  // El símbolo $ lo usamos solo para pesos argentinos. En dólares ponemos
-  // el número seguido de "USD", y en reales el número seguido de "real(es)",
-  // para que no se confundan las tres monedas entre sí.
+  // El símbolo $ lo usamos solo para pesos argentinos. En dólares y reales
+  // ponemos el número seguido de la abreviación (USD / BRL), para que no se
+  // confundan las tres monedas entre sí.
   const FORMATEADOR_ARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
   const FORMATEADOR_NUMERO = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
   function formatMonto(monto, moneda) {
     if (moneda === 'ARS') return FORMATEADOR_ARS.format(monto);
     if (moneda === 'USD') return FORMATEADOR_NUMERO.format(monto) + ' USD';
-    if (moneda === 'BRL') return FORMATEADOR_NUMERO.format(monto) + (Math.abs(monto) === 1 ? ' real' : ' reales');
+    if (moneda === 'BRL') return FORMATEADOR_NUMERO.format(monto) + ' BRL';
     return moneda + ' ' + monto;
   }
 
