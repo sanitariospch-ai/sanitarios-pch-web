@@ -58,41 +58,9 @@
     <section id="pagos" class="pagina">
       <h2>Pagos pendientes (alquiler y traslado)</h2>
       <div id="pagos-info-card" class="card"></div>
+      <div id="pagos-bancarios-card" class="card"></div>
       <p class="muted">Marcá acá lo que ya pagaste. Los demás ven tu estado pero no lo pueden editar.</p>
       <div id="pagos-lista" class="pagos-lista"></div>
-
-      <h2>Calculadora de cambio</h2>
-      <div class="card calculadora-card">
-        <div class="form-row">
-          <label class="monto-field">
-            Monto
-            <input type="number" id="calc-monto" step="0.01" placeholder="0">
-          </label>
-          <label>
-            De
-            <select id="calc-de">
-              <option value="ARS">ARS</option>
-              <option value="USD">USD</option>
-              <option value="BRL">BRL</option>
-            </select>
-          </label>
-          <label>
-            A
-            <select id="calc-a">
-              <option value="USD">USD</option>
-              <option value="ARS">ARS</option>
-              <option value="BRL">BRL</option>
-            </select>
-          </label>
-        </div>
-        <label>
-          Tipo de cambio: 1 <span id="calc-de-label">ARS</span> =
-          <input type="number" id="calc-tasa" step="0.0001" placeholder="Ej: tu cotización del día">
-          <span id="calc-a-label">USD</span>
-        </label>
-        <p class="muted">Poné vos la cotización del día (blue, oficial, o la que usen entre ustedes) — no usamos una fija porque cambia todo el tiempo.</p>
-        <div id="calc-resultado" class="calc-resultado"></div>
-      </div>
     </section>
 
     <section id="gastos" class="pagina">
@@ -131,8 +99,8 @@
         <button type="submit">Agregar gasto</button>
       </form>
 
-      <div id="liquidacion"></div>
       <div id="lista-gastos" class="lista-gastos"></div>
+      <div id="liquidacion"></div>
     </section>
 
     <section id="musica" class="pagina">

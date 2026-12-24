@@ -216,11 +216,19 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px;
   background: var(--sand-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
 }
 .gasto-monto { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; }
-.btn-borrar-gasto {
+.btn-borrar-gasto, .btn-editar-gasto {
   border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px;
   width: 22px; height: 22px; border-radius: 6px;
 }
 .btn-borrar-gasto:hover { background: #3a2220; color: var(--coral); }
+.btn-editar-gasto:hover { background: var(--sand-card-2); color: var(--ocean); }
+
+.gasto-item.editando { flex-direction: column; align-items: stretch; gap: 10px; }
+.gasto-edit-form { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.gasto-edit-form input[type="text"], .gasto-edit-form input[type="number"], .gasto-edit-form select {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font: inherit; font-size: 14px;
+  background: var(--sand-card-2); color: var(--text);
+}
 
 .liquidacion-card { margin-top: 18px; }
 .liquidacion-moneda { margin-bottom: 10px; }
@@ -244,14 +252,6 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px;
   background: var(--sand-card-2); color: var(--text); width: 100%;
 }
 .pago-item .monto-informado-row { display: flex; flex-direction: column; gap: 4px; }
-
-/* ---- Calculadora ---- */
-.calculadora-card label { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.calculadora-card input, .calculadora-card select {
-  padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px; font: inherit; font-size: 14px;
-  background: var(--sand-card-2); color: var(--text);
-}
-.calc-resultado { margin-top: 14px; font-size: 20px; font-weight: 700; color: var(--ocean); }
 
 @media (max-width: 480px) {
   .flight-route { gap: 10px; }

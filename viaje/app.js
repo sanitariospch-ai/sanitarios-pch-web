@@ -314,13 +314,16 @@
       }
 
       lista.innerHTML = data.gastos.map(function (g) {
-        const puedeBorrar = g.pagado_por === window.YO;
+        const puedeEditar = g.pagado_por === window.YO;
         return (
-          '<div class="gasto-item">' +
-          '<div><strong>' + escapeHtml(g.descripcion) + '</strong><br>' +
+          '<div class="gasto-item" data-id="' + g.id + '" data-descripcion="' + escapeHtml(g.descripcion) + '" data-monto="' + g.monto + '" data-moneda="' + escapeHtml(g.moneda) + '" data-participantes="' + escapeHtml(g.participantes.join(',')) + '">' +
+          '<div><strong class="gasto-desc-texto">' + escapeHtml(g.descripcion) + '</strong><br>' +
           '<span class="muted">Pagó ' + escapeHtml(g.pagado_por) + ' · entre ' + g.participantes.length + ' personas</span></div>' +
           '<div class="gasto-monto">' + formatMonto(g.monto, g.moneda) +
-          (puedeBorrar ? ' <button type="button" class="btn-borrar-gasto" data-id="' + g.id + '">✕</button>' : '') +
+          (puedeEditar ?
+            ' <button type="button" class="btn-editar-gasto" title="Editar">✎</button>' +
+            ' <button type="button" class="btn-borrar-gasto" title="Borrar">✕</button>'
+            : '') +
           '</div></div>'
         );
       }).join('');
@@ -328,9 +331,58 @@
       lista.querySelectorAll('.btn-borrar-gasto').forEach(function (btn) {
         btn.addEventListener('click', function () {
           if (!confirm('¿Borrar este gasto?')) return;
-          apiPost({ action: 'borrar_gasto', id: Number(btn.getAttribute('data-id')), nombre: window.YO }).then(function (res) {
+          const id = btn.closest('.gasto-item').getAttribute('data-id');
+          apiPost({ action: 'borrar_gasto', id: Number(id), nombre: window.YO }).then(function (res) {
             if (res && res.ok) cargarGastos();
             else alert((res && res.error) || 'No se pudo borrar.');
+          });
+        });
+      });
+
+      lista.querySelectorAll('.btn-editar-gasto').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const item = btn.closest('.gasto-item');
+          const id = item.getAttribute('data-id');
+          const descripcionActual = item.getAttribute('data-descripcion');
+          const montoActual = item.getAttribute('data-monto');
+          const monedaActual = item.getAttribute('data-moneda');
+          const participantesActuales = item.getAttribute('data-participantes').split(',').filter(Boolean);
+
+          item.classList.add('editando');
+          item.innerHTML =
+            '<div class="gasto-edit-form">' +
+            '<input type="text" class="edit-descripcion" value="' + escapeHtml(descripcionActual) + '">' +
+            '<div class="form-row">' +
+            '<input type="number" class="edit-monto monto-field" value="' + escapeHtml(montoActual) + '" step="0.01" min="0">' +
+            '<select class="edit-moneda moneda-field">' +
+            '<option value="ARS"' + (monedaActual === 'ARS' ? ' selected' : '') + '>ARS</option>' +
+            '<option value="BRL"' + (monedaActual === 'BRL' ? ' selected' : '') + '>BRL</option>' +
+            '<option value="USD"' + (monedaActual === 'USD' ? ' selected' : '') + '>USD</option>' +
+            '</select>' +
+            '</div>' +
+            '<div class="checkbox-grid edit-participantes">' +
+            GRUPO.map(function (n) {
+              return '<label class="checkbox-item"><input type="checkbox" value="' + escapeHtml(n) + '"' + (participantesActuales.indexOf(n) !== -1 ? ' checked' : '') + '> ' + escapeHtml(n) + '</label>';
+            }).join('') +
+            '</div>' +
+            '<div class="dia-footer">' +
+            '<button type="button" class="btn-guardar-dia btn-guardar-edicion-gasto">Guardar</button>' +
+            '<button type="button" class="link-muted btn-cancelar-edicion-gasto" style="background:none;border:none;cursor:pointer;font:inherit;">Cancelar</button>' +
+            '</div></div>';
+
+          item.querySelector('.btn-cancelar-edicion-gasto').addEventListener('click', cargarGastos);
+          item.querySelector('.btn-guardar-edicion-gasto').addEventListener('click', function () {
+            const nuevaDescripcion = item.querySelector('.edit-descripcion').value;
+            const nuevoMonto = item.querySelector('.edit-monto').value;
+            const nuevaMoneda = item.querySelector('.edit-moneda').value;
+            const nuevosParticipantes = Array.prototype.slice.call(item.querySelectorAll('.edit-participantes input:checked')).map(function (i) { return i.value; });
+            apiPost({
+              action: 'editar_gasto', id: Number(id), nombre: window.YO,
+              descripcion: nuevaDescripcion, monto: nuevoMonto, moneda: nuevaMoneda, participantes: nuevosParticipantes,
+            }).then(function (res) {
+              if (res && res.ok) cargarGastos();
+              else alert((res && res.error) || 'No se pudo guardar.');
+            });
           });
         });
       });
@@ -357,8 +409,17 @@
       '<table class="cost-table">' +
       '<tr><td>Resto del alquiler (vence el ' + escapeHtml(PAGO_ALQUILER_PP.vencimiento) + ')</td><td>' + formatMonto(PAGO_ALQUILER_PP.monto, PAGO_ALQUILER_PP.moneda) + ' c/u</td></tr>' +
       '<tr><td>Seña del traslado (ya adelantada por el organizador)</td><td>' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ' c/u</td></tr>' +
-      '<tr><td>Traslado completo (en vez de seña + resto después)</td><td>≈ ' + formatMonto(PAGO_TRASLADO_TOTAL_PP.montoArs, 'ARS') + ' c/u <span class="muted">(' + PAGO_TRASLADO_TOTAL_PP.montoBrl + ' Reales)</span></td></tr>' +
+      '<tr><td>Alternativa: traslado completo por adelantado (en vez de la seña, se paga todo en dólares)</td><td>' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, PAGO_TRASLADO_COMPLETO_USD_PP.moneda) + ' c/u</td></tr>' +
       '</table>';
+
+    document.getElementById('pagos-bancarios-card').innerHTML =
+      '<span class="info-label">Transferencia en pesos (seña del traslado)</span>' +
+      '<p>' + escapeHtml(DATOS_BANCARIOS.ars.medio) + ' · Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.alias) + '</strong><br>' +
+      'A nombre de ' + escapeHtml(DATOS_BANCARIOS.ars.titular) + '</p>' +
+      '<span class="info-label">Transferencia en dólares (alquiler y/o traslado completo)</span>' +
+      '<p>' + escapeHtml(DATOS_BANCARIOS.usd.medio) + '<br>' +
+      'CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.cbu) + '</strong><br>' +
+      'Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.alias) + '</strong></p>';
   }
 
   function cargarPagos() {
@@ -377,7 +438,7 @@
       cont.innerHTML = data.pagos.map(function (p) {
         const esYo = p.nombre === window.YO;
         const chipAlquiler = p.alquiler_pagado ? '<span class="pago-chip ok">Alquiler ✓</span>' : '<span class="pago-chip">Alquiler pendiente</span>';
-        const textoTraslado = p.traslado_estado === 'total' ? 'Traslado completo ✓' : (p.traslado_estado === 'sena' ? 'Pagó la seña' : 'Traslado pendiente');
+        const textoTraslado = p.traslado_estado === 'total' ? 'Traslado completo (USD) ✓' : (p.traslado_estado === 'sena' ? 'Pagó la seña' : 'Traslado pendiente');
         const chipTraslado = '<span class="pago-chip' + (p.traslado_estado ? ' ok' : '') + '">' + textoTraslado + '</span>';
 
         if (!esYo) {
@@ -396,9 +457,9 @@
           '<label><input type="checkbox" class="pago-alquiler-check"' + (p.alquiler_pagado ? ' checked' : '') + '> Ya pagué el alquiler</label>' +
           '<label>Traslado' +
           '<select class="pago-traslado-select">' +
-          '<option value="">No pagado todavía</option>' +
-          '<option value="sena"' + (p.traslado_estado === 'sena' ? ' selected' : '') + '>Pagué la seña</option>' +
-          '<option value="total"' + (p.traslado_estado === 'total' ? ' selected' : '') + '>Pagué el traslado completo</option>' +
+          '<option value="">No pagué todavía (pago el resto allá)</option>' +
+          '<option value="sena"' + (p.traslado_estado === 'sena' ? ' selected' : '') + '>Pagué la seña (' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ')</option>' +
+          '<option value="total"' + (p.traslado_estado === 'total' ? ' selected' : '') + '>Preferí pagar el traslado completo en USD (' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, PAGO_TRASLADO_COMPLETO_USD_PP.moneda) + ')</option>' +
           '</select></label>' +
           '<div class="monto-informado-row">' +
           '<span class="info-label">¿Cuánto pagaste? (opcional, para tu registro)</span>' +
@@ -434,37 +495,6 @@
     });
   }
 
-  // ---------- Calculadora de cambio ----------
-
-  function iniciarCalculadora() {
-    const montoInput = document.getElementById('calc-monto');
-    const deSelect = document.getElementById('calc-de');
-    const aSelect = document.getElementById('calc-a');
-    const tasaInput = document.getElementById('calc-tasa');
-    const deLabel = document.getElementById('calc-de-label');
-    const aLabel = document.getElementById('calc-a-label');
-    const resultado = document.getElementById('calc-resultado');
-
-    function actualizarLabels() {
-      deLabel.textContent = deSelect.value;
-      aLabel.textContent = aSelect.value;
-    }
-
-    function calcular() {
-      const monto = parseFloat(montoInput.value);
-      const tasa = parseFloat(tasaInput.value);
-      if (!(monto >= 0) || !(tasa > 0)) {
-        resultado.textContent = '';
-        return;
-      }
-      resultado.textContent = formatMonto(monto, deSelect.value) + ' = ' + formatMonto(monto * tasa, aSelect.value);
-    }
-
-    [montoInput, tasaInput].forEach(function (el) { el.addEventListener('input', calcular); });
-    [deSelect, aSelect].forEach(function (el) { el.addEventListener('change', function () { actualizarLabels(); calcular(); }); });
-    actualizarLabels();
-  }
-
   // ---------- Arranque ----------
 
   function arrancarApp() {
@@ -476,7 +506,6 @@
     cargarGastos();
     renderPagosInfo();
     cargarPagos();
-    iniciarCalculadora();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
