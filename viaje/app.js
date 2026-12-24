@@ -523,16 +523,16 @@
 
       cont.innerHTML = data.pagos.map(function (p) {
         const esYo = p.nombre === window.YO;
-        const chipAlquiler = p.alquiler_pagado ? '<span class="pago-chip ok">Alquiler ✓</span>' : '<span class="pago-chip">Alquiler pendiente</span>';
-        const textoTraslado = p.traslado_estado === 'total' ? 'Traslado completo (USD) ✓' : (p.traslado_estado === 'sena' ? 'Pagó la seña' : 'Traslado pendiente');
-        const chipTraslado = '<span class="pago-chip' + (p.traslado_estado ? ' ok' : '') + '">' + textoTraslado + '</span>';
+        const textoEstado = p.pago_estado === 'alquiler_completo' ? 'Alquiler + traslado completo' :
+          (p.pago_estado === 'alquiler_sena' ? 'Alquiler + seña del traslado' : 'Pendiente');
+        const chipEstado = '<span class="pago-chip' + (p.pago_estado ? ' ok' : '') + '">' + textoEstado + (p.pago_estado ? ' ✓' : '') + '</span>';
 
         if (!esYo) {
           return (
             '<div class="pago-item">' +
             '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + '</span></div>' +
-            '<div>' + chipAlquiler + ' ' + chipTraslado + '</div>' +
-            (p.monto_informado ? '<span class="muted">Informó: ' + escapeHtml(p.monto_informado) + '</span>' : '') +
+            '<div>' + chipEstado + '</div>' +
+            (p.monto_pagado ? '<span class="muted">Informó: ' + escapeHtml(formatearMiles(p.monto_pagado)) + ' ' + escapeHtml(p.moneda_pagada === 'ARS' ? 'pesos' : 'USD') + '</span>' : '') +
             '</div>'
           );
         }
@@ -540,16 +540,21 @@
         return (
           '<div class="pago-item pago-item-propio">' +
           '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + ' (vos)</span></div>' +
-          '<label><input type="checkbox" class="pago-alquiler-check"' + (p.alquiler_pagado ? ' checked' : '') + '> Ya pagué el alquiler</label>' +
-          '<label>Traslado' +
-          '<select class="pago-traslado-select">' +
-          '<option value=""' + (p.traslado_estado ? '' : ' selected') + '>Todavía no elegí</option>' +
-          '<option value="sena"' + (p.traslado_estado === 'sena' ? ' selected' : '') + '>Pago la seña en pesos (' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ') y el resto pago allá</option>' +
-          '<option value="total"' + (p.traslado_estado === 'total' ? ' selected' : '') + '>Pago todo en USD ahora (' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, PAGO_TRASLADO_COMPLETO_USD_PP.moneda) + ')</option>' +
+          '<label>¿Qué pagaste?' +
+          '<select class="pago-estado-select">' +
+          '<option value=""' + (p.pago_estado ? '' : ' selected') + '>Todavía no pagué nada</option>' +
+          '<option value="alquiler_sena"' + (p.pago_estado === 'alquiler_sena' ? ' selected' : '') + '>Alquiler + seña del traslado</option>' +
+          '<option value="alquiler_completo"' + (p.pago_estado === 'alquiler_completo' ? ' selected' : '') + '>Alquiler + traslado completo</option>' +
           '</select></label>' +
-          '<div class="monto-informado-row">' +
-          '<span class="info-label">¿Cuánto pagaste? (opcional, para tu registro)</span>' +
-          '<input type="text" class="pago-monto-input" placeholder="Ej: 204 USD" value="' + escapeHtml(p.monto_informado) + '">' +
+          '<div class="form-row">' +
+          '<label>¿En qué moneda?' +
+          '<select class="pago-moneda-select">' +
+          '<option value="ARS"' + (p.moneda_pagada === 'ARS' ? ' selected' : '') + '>Pesos</option>' +
+          '<option value="USD"' + (p.moneda_pagada === 'USD' || !p.moneda_pagada ? ' selected' : '') + '>Dólares</option>' +
+          '</select></label>' +
+          '<label>¿Cuánto?' +
+          '<input type="text" inputmode="decimal" class="pago-monto-input" placeholder="Ej: 204" value="' + escapeHtml(formatearMiles(p.monto_pagado)) + '">' +
+          '</label>' +
           '</div>' +
           '<div class="dia-footer">' +
           '<button type="button" class="btn-guardar-pago btn-guardar-dia">Guardar</button>' +
@@ -560,13 +565,14 @@
 
       const propio = cont.querySelector('.pago-item-propio');
       if (propio) {
+        activarFormatoMiles(propio.querySelector('.pago-monto-input'));
         propio.querySelector('.btn-guardar-pago').addEventListener('click', function () {
-          const alquilerPagado = propio.querySelector('.pago-alquiler-check').checked;
-          const trasladoEstado = propio.querySelector('.pago-traslado-select').value;
-          const montoInformado = propio.querySelector('.pago-monto-input').value;
+          const pagoEstado = propio.querySelector('.pago-estado-select').value;
+          const monedaPagada = propio.querySelector('.pago-moneda-select').value;
+          const montoPagado = limpiarMonto(propio.querySelector('.pago-monto-input').value);
           apiPost({
             action: 'actualizar_pago', nombre: window.YO,
-            alquiler_pagado: alquilerPagado, traslado_estado: trasladoEstado, monto_informado: montoInformado,
+            pago_estado: pagoEstado, moneda_pagada: monedaPagada, monto_pagado: montoPagado,
           }).then(function (res) {
             if (res && res.ok) {
               const aviso = propio.querySelector('.pago-guardado');
