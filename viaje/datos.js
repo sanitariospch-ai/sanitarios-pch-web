@@ -47,7 +47,12 @@ const TRASLADO = {
 // Pagos pendientes por persona, a confirmar con el organizador (al 28/12).
 const PAGO_ALQUILER_PP = { monto: 164, moneda: 'USD', vencimiento: '28 de diciembre' };
 const PAGO_SENA_TRASLADO_PP = { monto: 19304, moneda: 'ARS' };
-const PAGO_TRASLADO_TOTAL_PP = { montoArs: 73304, montoBrl: 237.5 };
+const PAGO_TRASLADO_COMPLETO_USD_PP = { monto: 31, moneda: 'USD' };
+
+const DATOS_BANCARIOS = {
+  ars: { medio: 'Mercado Pago', alias: 'sanitariospch', titular: 'Sanitarios Norte Sociedad de Comerciantes' },
+  usd: { medio: 'Transferencia bancaria (BBVA, cuenta en USD)', cbu: '0170001544000061170751', alias: 'PERLA.LIMON.AMIGA' },
+};
 
 const MAPA_ORIGEN = 'Aeroporto Internacional do Rio de Janeiro-Galeão (GIG), Rio de Janeiro, Brasil';
 const MAPA_QUERY = 'Rua das Conchas, Búzios, RJ, Brasil';
