@@ -412,6 +412,7 @@
       '<tr><td>Resto del alquiler (vence el ' + escapeHtml(PAGO_ALQUILER_PP.vencimiento) + ')</td><td>' + formatMonto(PAGO_ALQUILER_PP.monto, PAGO_ALQUILER_PP.moneda) + ' c/u</td></tr>' +
       '<tr><td>Seña del traslado (ya adelantada por el organizador)</td><td>' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ' c/u</td></tr>' +
       '<tr><td>Alternativa: traslado completo por adelantado (en vez de la seña, se paga todo en dólares)</td><td>' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, PAGO_TRASLADO_COMPLETO_USD_PP.moneda) + ' c/u</td></tr>' +
+      '<tr><td>Si pagás todo junto en USD (alquiler + traslado completo)</td><td><strong>' + formatMonto(PAGO_ALQUILER_PP.monto + PAGO_TRASLADO_COMPLETO_USD_PP.monto, 'USD') + ' c/u</strong></td></tr>' +
       '</table>';
 
     document.getElementById('pagos-bancarios-card').innerHTML =
