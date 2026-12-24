@@ -47,7 +47,7 @@ const TRASLADO = {
 // Pagos pendientes por persona, a confirmar con el organizador (al 28/12).
 const PAGO_ALQUILER_PP = { monto: 164, moneda: 'USD', vencimiento: '28 de diciembre' };
 const PAGO_SENA_TRASLADO_PP = { monto: 19304, moneda: 'ARS' };
-const PAGO_TRASLADO_COMPLETO_USD_PP = { monto: 31, moneda: 'USD' };
+const PAGO_TRASLADO_COMPLETO_USD_PP = { monto: 40, moneda: 'USD' };
 
 const DATOS_BANCARIOS = {
   ars: { medio: 'Mercado Pago', alias: 'sanitariospch', titular: 'Sanitarios Norte Sociedad de Comerciantes' },
