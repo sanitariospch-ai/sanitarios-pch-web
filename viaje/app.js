@@ -13,6 +13,33 @@
     return !APPS_SCRIPT_URL;
   }
 
+  // ---------- Formato de miles en los campos de monto ----------
+
+  function formatearMiles(numeroOtexto) {
+    const str = String(numeroOtexto == null ? '' : numeroOtexto);
+    const partes = str.split('.');
+    const entero = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return partes.length > 1 && partes[1] !== '' ? entero + ',' + partes[1] : entero;
+  }
+
+  function limpiarMonto(texto) {
+    return String(texto == null ? '' : texto).replace(/\./g, '').replace(',', '.');
+  }
+
+  function activarFormatoMiles(input) {
+    input.addEventListener('input', function () {
+      let valor = input.value.replace(/[^\d,]/g, '');
+      const posComa = valor.indexOf(',');
+      if (posComa !== -1) {
+        valor = valor.slice(0, posComa + 1) + valor.slice(posComa + 1).replace(/,/g, '');
+      }
+      const partes = valor.split(',');
+      let entero = partes[0].replace(/^0+(?=\d)/, '');
+      entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      input.value = partes.length > 1 ? entero + ',' + partes[1].slice(0, 2) : entero;
+    });
+  }
+
   function apiGet(accion) {
     if (sinSync()) return Promise.resolve(null);
     return fetch(APPS_SCRIPT_URL + '?action=' + encodeURIComponent(accion))
@@ -263,10 +290,12 @@
       );
     }).join('');
 
+    activarFormatoMiles(document.getElementById('g-monto'));
+
     document.getElementById('form-gasto').addEventListener('submit', function (e) {
       e.preventDefault();
       const descripcion = document.getElementById('g-descripcion').value;
-      const monto = document.getElementById('g-monto').value;
+      const monto = limpiarMonto(document.getElementById('g-monto').value);
       const moneda = document.getElementById('g-moneda').value;
       const pagadoPor = selectPagado.value;
       const participantes = Array.prototype.slice.call(cont.querySelectorAll('input:checked')).map(function (i) { return i.value; });
@@ -355,7 +384,7 @@
             '<div class="gasto-edit-form">' +
             '<input type="text" class="edit-descripcion" value="' + escapeHtml(descripcionActual) + '">' +
             '<div class="form-row">' +
-            '<input type="number" class="edit-monto monto-field" value="' + escapeHtml(montoActual) + '" step="0.01" min="0">' +
+            '<input type="text" inputmode="decimal" class="edit-monto monto-field" value="' + escapeHtml(formatearMiles(montoActual)) + '">' +
             '<select class="edit-moneda moneda-field">' +
             '<option value="ARS"' + (monedaActual === 'ARS' ? ' selected' : '') + '>ARS</option>' +
             '<option value="BRL"' + (monedaActual === 'BRL' ? ' selected' : '') + '>BRL</option>' +
@@ -372,10 +401,11 @@
             '<button type="button" class="link-muted btn-cancelar-edicion-gasto" style="background:none;border:none;cursor:pointer;font:inherit;">Cancelar</button>' +
             '</div></div>';
 
+          activarFormatoMiles(item.querySelector('.edit-monto'));
           item.querySelector('.btn-cancelar-edicion-gasto').addEventListener('click', cargarGastos);
           item.querySelector('.btn-guardar-edicion-gasto').addEventListener('click', function () {
             const nuevaDescripcion = item.querySelector('.edit-descripcion').value;
-            const nuevoMonto = item.querySelector('.edit-monto').value;
+            const nuevoMonto = limpiarMonto(item.querySelector('.edit-monto').value);
             const nuevaMoneda = item.querySelector('.edit-moneda').value;
             const nuevosParticipantes = Array.prototype.slice.call(item.querySelectorAll('.edit-participantes input:checked')).map(function (i) { return i.value; });
             apiPost({
