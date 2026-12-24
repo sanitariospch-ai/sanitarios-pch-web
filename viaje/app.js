@@ -419,18 +419,49 @@
         });
       });
 
-      const monedas = Object.keys(data.liquidacion || {});
-      if (monedas.length === 0) {
-        liquidacionDiv.innerHTML = '<p class="muted">Todavía no hay nada para liquidar.</p>';
+      const cotizacion = data.cotizacion || { usd_ars: 0, brl_ars: 0 };
+      actualizarCamposCotizacion(cotizacion);
+
+      const faltanUsd = !cotizacion.usd_ars && data.gastos.some(function (g) { return g.moneda === 'USD'; });
+      const faltanBrl = !cotizacion.brl_ars && data.gastos.some(function (g) { return g.moneda === 'BRL'; });
+      let avisoCotizacion = '';
+      if (faltanUsd || faltanBrl) {
+        avisoCotizacion = '<p class="error">Hay gastos en ' +
+          [faltanUsd ? 'USD' : null, faltanBrl ? 'Reales' : null].filter(Boolean).join(' y ') +
+          ' que todavía no entran en la liquidación: cargá la cotización de arriba.</p>';
+      }
+
+      const movs = (data.liquidacion && data.liquidacion.ARS) || [];
+      if (movs.length === 0) {
+        liquidacionDiv.innerHTML = avisoCotizacion + '<p class="muted">Todavía no hay nada para liquidar.</p>';
         return;
       }
-      liquidacionDiv.innerHTML = '<div class="card liquidacion-card"><h3>Quién le debe a quién</h3>' +
-        monedas.map(function (moneda) {
-          const movs = data.liquidacion[moneda];
-          return '<div class="liquidacion-moneda"><strong>' + escapeHtml(moneda) + '</strong><ul>' +
-            movs.map(function (m) { return '<li>' + escapeHtml(m.de) + ' → ' + escapeHtml(m.a) + ': ' + formatMonto(m.monto, moneda) + '</li>'; }).join('') +
-            '</ul></div>';
-        }).join('') + '</div>';
+      liquidacionDiv.innerHTML = avisoCotizacion + '<div class="card liquidacion-card"><h3>Quién le debe a quién (en pesos)</h3><ul>' +
+        movs.map(function (m) { return '<li>' + escapeHtml(m.de) + ' → ' + escapeHtml(m.a) + ': ' + formatMonto(m.monto, 'ARS') + '</li>'; }).join('') +
+        '</ul></div>';
+    });
+  }
+
+  function actualizarCamposCotizacion(cotizacion) {
+    const campoUsd = document.getElementById('cot-usd');
+    const campoBrl = document.getElementById('cot-brl');
+    if (document.activeElement !== campoUsd) campoUsd.value = cotizacion.usd_ars ? formatearMiles(cotizacion.usd_ars) : '';
+    if (document.activeElement !== campoBrl) campoBrl.value = cotizacion.brl_ars ? formatearMiles(cotizacion.brl_ars) : '';
+    const info = document.getElementById('cot-info');
+    info.textContent = cotizacion.actualizado_por ? ('Última actualización: ' + cotizacion.actualizado_por) : 'Todavía nadie cargó la cotización.';
+  }
+
+  function iniciarCotizacion() {
+    activarFormatoMiles(document.getElementById('cot-usd'));
+    activarFormatoMiles(document.getElementById('cot-brl'));
+    document.getElementById('form-cotizacion').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const usdArs = limpiarMonto(document.getElementById('cot-usd').value);
+      const brlArs = limpiarMonto(document.getElementById('cot-brl').value);
+      apiPost({ action: 'actualizar_cotizacion', usd_ars: usdArs, brl_ars: brlArs, nombre: window.YO }).then(function (res) {
+        if (res && res.ok) cargarGastos();
+        else alert((res && res.error) || 'No se pudo guardar la cotización.');
+      });
     });
   }
 
@@ -540,6 +571,7 @@
     renderMapaYMusica();
     renderComidas();
     cargarItinerario();
+    iniciarCotizacion();
     inicializarFormularioGasto();
     cargarGastos();
     renderPagosInfo();

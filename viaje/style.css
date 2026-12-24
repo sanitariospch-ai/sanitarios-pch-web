@@ -192,6 +192,8 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 .spotify-wrap iframe { display: block; border: none; width: 100%; }
 
 /* ---- Gastos ---- */
+#form-cotizacion { display: flex; flex-direction: column; gap: 10px; }
+#form-cotizacion .btn-guardar-dia { align-self: flex-start; }
 .form-gasto { display: flex; flex-direction: column; gap: 14px; }
 .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
 .form-row label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); flex: 1; min-width: 140px; }

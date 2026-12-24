@@ -65,7 +65,23 @@
 
     <section id="gastos" class="pagina">
       <h2>Gastos compartidos</h2>
-      <p class="muted">Cargá lo que vas pagando. Al final del viaje, acá abajo se ve quién le debe a quién.</p>
+      <p class="muted">Cargá lo que vas pagando. Al final del viaje, acá abajo se ve quién le debe a quién, todo convertido a pesos.</p>
+
+      <form id="form-cotizacion" class="card">
+        <span class="info-label">Cotización para convertir todo a pesos</span>
+        <div class="form-row">
+          <label>
+            1 USD = cuántos pesos
+            <input type="text" inputmode="decimal" id="cot-usd" placeholder="Ej: 1050">
+          </label>
+          <label>
+            1 Real = cuántos pesos
+            <input type="text" inputmode="decimal" id="cot-brl" placeholder="Ej: 190">
+          </label>
+        </div>
+        <button type="submit" class="btn-guardar-dia">Guardar cotización</button>
+        <p id="cot-info" class="muted"></p>
+      </form>
 
       <form id="form-gasto" class="card form-gasto">
         <div class="form-row">
