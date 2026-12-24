@@ -484,8 +484,10 @@
 
     document.getElementById('pagos-bancarios-card').innerHTML =
       '<div class="banco-bloque">' +
-      '<span class="badge-mercadopago">Mercado Pago</span> <strong>· Cuenta en pesos argentinos</strong>' +
-      '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.alias) + '</strong></p>' +
+      '<strong>' + escapeHtml(DATOS_BANCARIOS.ars.medio) + '</strong>' +
+      '<p class="muted">Para la seña del traslado, o el alquiler/traslado completo en pesos, al valor de la cotización</p>' +
+      '<p>CVU: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.cvu) + '</strong></p>' +
+      '<p>CUIL: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.cuil) + '</strong></p>' +
       '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.ars.titular) + '</p>' +
       '</div>' +
       '<div class="banco-separador"></div>' +
@@ -494,14 +496,6 @@
       '<p>CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.cbu) + '</strong></p>' +
       '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.alias) + '</strong></p>' +
       '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.usd.titular) + '</p>' +
-      '</div>' +
-      '<div class="banco-separador"></div>' +
-      '<div class="banco-bloque">' +
-      '<strong>' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.medio) + '</strong>' +
-      '<p class="muted">Para pagar el alquiler o el traslado completo en pesos, al valor de la cotización</p>' +
-      '<p>CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.cbu) + '</strong></p>' +
-      '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.alias) + '</strong></p>' +
-      '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.titular) + '</p>' +
       '</div>';
   }
 
