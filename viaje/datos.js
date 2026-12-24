@@ -51,7 +51,7 @@ const PAGO_TRASLADO_COMPLETO_USD_PP = { monto: 31, moneda: 'USD' };
 
 const DATOS_BANCARIOS = {
   ars: { medio: 'Mercado Pago', alias: 'sanitariospch', titular: 'Sanitarios Norte Sociedad de Comerciantes' },
-  usd: { medio: 'Transferencia bancaria (BBVA, cuenta en USD)', cbu: '0170001544000061170751', alias: 'PERLA.LIMON.AMIGA' },
+  usd: { medio: 'BBVA · Cuenta en USD', cbu: '0170001544000061170751', alias: 'PERLA.LIMON.AMIGA', titular: 'Sonia Patricia Goldschmidt' },
 };
 
 const MAPA_ORIGEN = 'Aeroporto Internacional do Rio de Janeiro-Galeão (GIG), Rio de Janeiro, Brasil';
