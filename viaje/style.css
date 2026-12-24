@@ -253,6 +253,13 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px;
 }
 .pago-item .monto-informado-row { display: flex; flex-direction: column; gap: 4px; }
 
+.banco-bloque p { margin: 4px 0; }
+.banco-separador { height: 1px; background: var(--border); margin: 16px 0; }
+.badge-mercadopago {
+  display: inline-block; background: #009ee3; color: #fff; font-weight: 700; font-size: 13px;
+  padding: 4px 10px; border-radius: 6px; margin-bottom: 6px;
+}
+
 @media (max-width: 480px) {
   .flight-route { gap: 10px; }
   .tab-item span { font-size: 10px; }

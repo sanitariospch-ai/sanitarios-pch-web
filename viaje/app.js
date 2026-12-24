@@ -289,14 +289,16 @@
     });
   }
 
-  const FORMATEADORES = {
-    ARS: new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }),
-    USD: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }),
-    BRL: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 }),
-  };
+  // El símbolo $ lo usamos solo para pesos argentinos. En dólares ponemos
+  // el número seguido de "USD", y en reales el número seguido de "real(es)",
+  // para que no se confundan las tres monedas entre sí.
+  const FORMATEADOR_ARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
+  const FORMATEADOR_NUMERO = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
   function formatMonto(monto, moneda) {
-    const f = FORMATEADORES[moneda];
-    return f ? f.format(monto) : (moneda + ' ' + monto);
+    if (moneda === 'ARS') return FORMATEADOR_ARS.format(monto);
+    if (moneda === 'USD') return FORMATEADOR_NUMERO.format(monto) + ' USD';
+    if (moneda === 'BRL') return FORMATEADOR_NUMERO.format(monto) + (Math.abs(monto) === 1 ? ' real' : ' reales');
+    return moneda + ' ' + monto;
   }
 
   function cargarGastos() {
@@ -413,13 +415,18 @@
       '</table>';
 
     document.getElementById('pagos-bancarios-card').innerHTML =
-      '<span class="info-label">Transferencia en pesos (seña del traslado)</span>' +
-      '<p>' + escapeHtml(DATOS_BANCARIOS.ars.medio) + ' · Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.alias) + '</strong><br>' +
-      'A nombre de ' + escapeHtml(DATOS_BANCARIOS.ars.titular) + '</p>' +
-      '<span class="info-label">Transferencia en dólares (alquiler y/o traslado completo)</span>' +
-      '<p>' + escapeHtml(DATOS_BANCARIOS.usd.medio) + '<br>' +
-      'CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.cbu) + '</strong><br>' +
-      'Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.alias) + '</strong></p>';
+      '<div class="banco-bloque">' +
+      '<span class="badge-mercadopago">Mercado Pago</span>' +
+      '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.alias) + '</strong></p>' +
+      '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.ars.titular) + '</p>' +
+      '</div>' +
+      '<div class="banco-separador"></div>' +
+      '<div class="banco-bloque">' +
+      '<strong>' + escapeHtml(DATOS_BANCARIOS.usd.medio) + '</strong>' +
+      '<p>CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.cbu) + '</strong></p>' +
+      '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.alias) + '</strong></p>' +
+      '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.usd.titular) + '</p>' +
+      '</div>';
   }
 
   function cargarPagos() {
@@ -457,9 +464,9 @@
           '<label><input type="checkbox" class="pago-alquiler-check"' + (p.alquiler_pagado ? ' checked' : '') + '> Ya pagué el alquiler</label>' +
           '<label>Traslado' +
           '<select class="pago-traslado-select">' +
-          '<option value="">No pagué todavía (pago el resto allá)</option>' +
-          '<option value="sena"' + (p.traslado_estado === 'sena' ? ' selected' : '') + '>Pagué la seña (' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ')</option>' +
-          '<option value="total"' + (p.traslado_estado === 'total' ? ' selected' : '') + '>Preferí pagar el traslado completo en USD (' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, PAGO_TRASLADO_COMPLETO_USD_PP.moneda) + ')</option>' +
+          '<option value=""' + (p.traslado_estado ? '' : ' selected') + '>Todavía no elegí</option>' +
+          '<option value="sena"' + (p.traslado_estado === 'sena' ? ' selected' : '') + '>Pago la seña en pesos (' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ') y el resto pago allá</option>' +
+          '<option value="total"' + (p.traslado_estado === 'total' ? ' selected' : '') + '>Pago todo en USD ahora (' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, PAGO_TRASLADO_COMPLETO_USD_PP.moneda) + ')</option>' +
           '</select></label>' +
           '<div class="monto-informado-row">' +
           '<span class="info-label">¿Cuánto pagaste? (opcional, para tu registro)</span>' +
