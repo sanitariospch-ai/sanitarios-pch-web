@@ -469,13 +469,17 @@
 
   // ---------- Pagos pendientes ----------
 
-  function renderPagosInfo() {
+  function renderPagosInfo(cotizacion) {
+    const usdArs = cotizacion && cotizacion.usd_ars;
+    const equivalenteAlquiler = usdArs ? '<br><span class="muted">≈ ' + formatMonto(PAGO_ALQUILER_PP.monto * usdArs, 'ARS') + ' si pagás en pesos</span>' : '';
+    const equivalenteCombinado = usdArs ? '<br><span class="muted">≈ ' + formatMonto((PAGO_ALQUILER_PP.monto + PAGO_TRASLADO_COMPLETO_USD_PP.monto) * usdArs, 'ARS') + ' si pagás en pesos</span>' : '';
+
     document.getElementById('pagos-info-card').innerHTML =
       '<table class="cost-table">' +
-      '<tr><td>Resto del alquiler (vence el ' + escapeHtml(PAGO_ALQUILER_PP.vencimiento) + ')</td><td>' + formatMonto(PAGO_ALQUILER_PP.monto, PAGO_ALQUILER_PP.moneda) + ' c/u</td></tr>' +
+      '<tr><td>Resto del alquiler (vence el ' + escapeHtml(PAGO_ALQUILER_PP.vencimiento) + ')</td><td>' + formatMonto(PAGO_ALQUILER_PP.monto, PAGO_ALQUILER_PP.moneda) + ' c/u' + equivalenteAlquiler + '</td></tr>' +
       '<tr><td>Seña del traslado (ya adelantada por el organizador)</td><td>' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ' c/u</td></tr>' +
       '<tr><td>Alternativa: traslado completo por adelantado (en vez de la seña, se paga todo en dólares)</td><td>' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, PAGO_TRASLADO_COMPLETO_USD_PP.moneda) + ' c/u</td></tr>' +
-      '<tr><td>Si pagás todo junto en USD (alquiler + traslado completo)</td><td><strong>' + formatMonto(PAGO_ALQUILER_PP.monto + PAGO_TRASLADO_COMPLETO_USD_PP.monto, 'USD') + ' c/u</strong></td></tr>' +
+      '<tr><td>Si pagás todo junto en USD (alquiler + traslado completo)</td><td><strong>' + formatMonto(PAGO_ALQUILER_PP.monto + PAGO_TRASLADO_COMPLETO_USD_PP.monto, 'USD') + ' c/u</strong>' + equivalenteCombinado + '</td></tr>' +
       '</table>';
 
     document.getElementById('pagos-bancarios-card').innerHTML =
@@ -490,7 +494,22 @@
       '<p>CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.cbu) + '</strong></p>' +
       '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.alias) + '</strong></p>' +
       '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.usd.titular) + '</p>' +
+      '</div>' +
+      '<div class="banco-separador"></div>' +
+      '<div class="banco-bloque">' +
+      '<strong>' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.medio) + '</strong>' +
+      '<p class="muted">Para pagar el alquiler o el traslado completo en pesos, al valor de la cotización</p>' +
+      '<p>CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.cbu) + '</strong></p>' +
+      '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.alias) + '</strong></p>' +
+      '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.arsEquivalente.titular) + '</p>' +
       '</div>';
+  }
+
+  function cargarCotizacionParaPagos() {
+    if (sinSync()) return;
+    apiGet('cotizacion').then(function (data) {
+      renderPagosInfo(data && data.cotizacion);
+    });
   }
 
   function cargarPagos() {
@@ -576,7 +595,8 @@
     iniciarCotizacion();
     inicializarFormularioGasto();
     cargarGastos();
-    renderPagosInfo();
+    renderPagosInfo(null);
+    cargarCotizacionParaPagos();
     cargarPagos();
   }
 
