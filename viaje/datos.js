@@ -6,6 +6,9 @@ const CONTRASENA = 'buzios2027';
 
 const GRUPO = ['Chapu', 'Juani', 'Feli', 'Buezo', 'Vicky', 'Pili', 'Juli', 'Chabe'];
 
+// El organizador puede cargar el estado de pago de cualquiera, no solo el propio.
+const ORGANIZADOR = 'Chapu';
+
 const VUELOS = [
   {
     tramo: 'Ida',
