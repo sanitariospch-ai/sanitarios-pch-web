@@ -524,62 +524,74 @@
       cont.innerHTML = data.pagos.map(function (p) {
         const esYo = p.nombre === window.YO;
         const puedeEditar = esYo || window.YO === ORGANIZADOR;
-        const textoEstado = p.pago_estado === 'alquiler_completo' ? 'Alquiler + traslado completo' :
-          (p.pago_estado === 'alquiler_sena' ? 'Alquiler + seña del traslado' : 'Pendiente');
-        const chipEstado = '<span class="pago-chip' + (p.pago_estado ? ' ok' : '') + '">' + textoEstado + (p.pago_estado ? ' ✓' : '') + '</span>';
-
-        if (!puedeEditar) {
-          return (
-            '<div class="pago-item">' +
-            '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + '</span></div>' +
-            '<div>' + chipEstado + '</div>' +
-            (p.monto_pagado ? '<span class="muted">Informó: ' + escapeHtml(formatearMiles(p.monto_pagado)) + ' ' + escapeHtml(p.moneda_pagada === 'ARS' ? 'pesos' : 'USD') + '</span>' : '') +
-            '</div>'
-          );
+        let textoEstado = 'Pendiente';
+        let esOk = false;
+        let nota = '';
+        if (p.pago_estado === 'alquiler_completo') {
+          textoEstado = 'Alquiler + traslado completo ✓';
+          esOk = true;
+        } else if (p.pago_estado === 'alquiler_sena') {
+          textoEstado = 'Alquiler + seña ✓';
+          esOk = true;
+          nota = '<span class="muted"> (paga el traslado allá)</span>';
         }
+        const chipEstado = '<span class="pago-chip' + (esOk ? ' ok' : '') + '">' + textoEstado + '</span>' + nota;
 
         return (
-          '<div class="pago-item pago-item-editable" data-nombre="' + escapeHtml(p.nombre) + '">' +
-          '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + (esYo ? ' (vos)' : '') + '</span></div>' +
-          '<label>¿Qué pagó' + (esYo ? ' ' + escapeHtml(p.nombre) : 'aste') + '?' +
-          '<select class="pago-estado-select">' +
-          '<option value=""' + (p.pago_estado ? '' : ' selected') + '>Todavía no pagó nada</option>' +
-          '<option value="alquiler_sena"' + (p.pago_estado === 'alquiler_sena' ? ' selected' : '') + '>Alquiler + seña del traslado</option>' +
-          '<option value="alquiler_completo"' + (p.pago_estado === 'alquiler_completo' ? ' selected' : '') + '>Alquiler + traslado completo</option>' +
-          '</select></label>' +
-          '<div class="form-row">' +
-          '<label>¿En qué moneda?' +
-          '<select class="pago-moneda-select">' +
-          '<option value="ARS"' + (p.moneda_pagada === 'ARS' ? ' selected' : '') + '>Pesos</option>' +
-          '<option value="USD"' + (p.moneda_pagada === 'USD' || !p.moneda_pagada ? ' selected' : '') + '>Dólares</option>' +
-          '</select></label>' +
-          '<label>¿Cuánto?' +
-          '<input type="text" inputmode="decimal" class="pago-monto-input" placeholder="Ej: 204" value="' + escapeHtml(formatearMiles(p.monto_pagado)) + '">' +
-          '</label>' +
+          '<div class="pago-item" data-nombre="' + escapeHtml(p.nombre) + '">' +
+          '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + (esYo ? ' (vos)' : '') + '</span>' +
+          (puedeEditar ? '<button type="button" class="btn-editar-pago" title="Editar">✎</button>' : '') +
           '</div>' +
-          '<div class="dia-footer">' +
-          '<button type="button" class="btn-guardar-pago btn-guardar-dia">Guardar</button>' +
-          '<span class="dia-guardado pago-guardado" hidden>Guardado ✓</span>' +
-          '</div></div>'
+          '<div>' + chipEstado + '</div>' +
+          (p.monto_pagado ? '<span class="muted">Informó: ' + escapeHtml(formatearMiles(p.monto_pagado)) + ' ' + escapeHtml(p.moneda_pagada === 'ARS' ? 'pesos' : 'USD') + '</span>' : '') +
+          '</div>'
         );
       }).join('');
 
-      cont.querySelectorAll('.pago-item-editable').forEach(function (item) {
-        activarFormatoMiles(item.querySelector('.pago-monto-input'));
-        item.querySelector('.btn-guardar-pago').addEventListener('click', function () {
+      cont.querySelectorAll('.btn-editar-pago').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const item = btn.closest('.pago-item');
           const nombreObjetivo = item.getAttribute('data-nombre');
-          const pagoEstado = item.querySelector('.pago-estado-select').value;
-          const monedaPagada = item.querySelector('.pago-moneda-select').value;
-          const montoPagado = limpiarMonto(item.querySelector('.pago-monto-input').value);
-          apiPost({
-            action: 'actualizar_pago', nombre: nombreObjetivo,
-            pago_estado: pagoEstado, moneda_pagada: monedaPagada, monto_pagado: montoPagado,
-          }).then(function (res) {
-            if (res && res.ok) {
-              cargarPagos();
-            } else {
-              alert((res && res.error) || 'No se pudo guardar.');
-            }
+          const p = data.pagos.find(function (x) { return x.nombre === nombreObjetivo; });
+          const esYo = nombreObjetivo === window.YO;
+
+          item.classList.add('editando');
+          item.innerHTML =
+            '<div class="pago-item-nombre"><span>' + escapeHtml(nombreObjetivo) + (esYo ? ' (vos)' : '') + '</span></div>' +
+            '<label>¿Qué pagó' + (esYo ? ' ' + escapeHtml(nombreObjetivo) : 'aste') + '?' +
+            '<select class="pago-estado-select">' +
+            '<option value=""' + (p.pago_estado ? '' : ' selected') + '>Todavía no pagó nada</option>' +
+            '<option value="alquiler_sena"' + (p.pago_estado === 'alquiler_sena' ? ' selected' : '') + '>Alquiler + seña del traslado</option>' +
+            '<option value="alquiler_completo"' + (p.pago_estado === 'alquiler_completo' ? ' selected' : '') + '>Alquiler + traslado completo</option>' +
+            '</select></label>' +
+            '<div class="form-row">' +
+            '<label>¿En qué moneda?' +
+            '<select class="pago-moneda-select">' +
+            '<option value="ARS"' + (p.moneda_pagada === 'ARS' ? ' selected' : '') + '>Pesos</option>' +
+            '<option value="USD"' + (p.moneda_pagada === 'USD' || !p.moneda_pagada ? ' selected' : '') + '>Dólares</option>' +
+            '</select></label>' +
+            '<label>¿Cuánto?' +
+            '<input type="text" inputmode="decimal" class="pago-monto-input" placeholder="Ej: 204" value="' + escapeHtml(formatearMiles(p.monto_pagado)) + '">' +
+            '</label>' +
+            '</div>' +
+            '<div class="dia-footer">' +
+            '<button type="button" class="btn-guardar-dia btn-guardar-pago">Guardar</button>' +
+            '<button type="button" class="link-muted btn-cancelar-pago" style="background:none;border:none;cursor:pointer;font:inherit;">Cancelar</button>' +
+            '</div>';
+
+          activarFormatoMiles(item.querySelector('.pago-monto-input'));
+          item.querySelector('.btn-cancelar-pago').addEventListener('click', cargarPagos);
+          item.querySelector('.btn-guardar-pago').addEventListener('click', function () {
+            const pagoEstado = item.querySelector('.pago-estado-select').value;
+            const monedaPagada = item.querySelector('.pago-moneda-select').value;
+            const montoPagado = limpiarMonto(item.querySelector('.pago-monto-input').value);
+            apiPost({
+              action: 'actualizar_pago', nombre: nombreObjetivo,
+              pago_estado: pagoEstado, moneda_pagada: monedaPagada, monto_pagado: montoPagado,
+            }).then(function (res) {
+              if (res && res.ok) cargarPagos();
+              else alert((res && res.error) || 'No se pudo guardar.');
+            });
           });
         });
       });

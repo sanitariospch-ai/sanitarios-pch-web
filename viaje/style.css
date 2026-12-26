@@ -254,6 +254,11 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px;
   background: var(--sand-card-2); color: var(--text); width: 100%;
 }
 .pago-item .monto-informado-row { display: flex; flex-direction: column; gap: 4px; }
+.btn-editar-pago {
+  border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px;
+  width: 22px; height: 22px; border-radius: 6px;
+}
+.btn-editar-pago:hover { background: var(--sand-card-2); color: var(--ocean); }
 
 .banco-bloque p { margin: 4px 0; }
 .banco-separador { height: 1px; background: var(--border); margin: 16px 0; }
