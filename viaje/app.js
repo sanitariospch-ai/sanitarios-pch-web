@@ -192,8 +192,11 @@
 
   function renderMapaYMusica() {
     document.getElementById('mapaIframe').src =
-      'https://www.google.com/maps?saddr=' + encodeURIComponent(MAPA_ORIGEN) +
-      '&daddr=' + encodeURIComponent(MAPA_QUERY) + '&output=embed';
+      'https://www.google.com/maps?q=' + encodeURIComponent(MAPA_QUERY) + '&output=embed';
+    document.getElementById('btnComoLlegar').href =
+      'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(MAPA_QUERY);
+    document.getElementById('btnUber').href =
+      'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=' + encodeURIComponent(MAPA_QUERY);
     document.getElementById('spotifyIframe').src =
       'https://open.spotify.com/embed/playlist/' + encodeURIComponent(SPOTIFY_PLAYLIST_ID) + '?utm_source=generator';
     document.getElementById('spotifyIframe').height = 352;
@@ -558,7 +561,7 @@
           item.classList.add('editando');
           item.innerHTML =
             '<div class="pago-item-nombre"><span>' + escapeHtml(nombreObjetivo) + (esYo ? ' (vos)' : '') + '</span></div>' +
-            '<label>¿Qué pagó' + (esYo ? ' ' + escapeHtml(nombreObjetivo) : 'aste') + '?' +
+            '<label>¿Qué pagó' + (esYo ? 'aste' : ' ' + escapeHtml(nombreObjetivo)) + '?' +
             '<select class="pago-estado-select">' +
             '<option value=""' + (p.pago_estado ? '' : ' selected') + '>Todavía no pagó nada</option>' +
             '<option value="alquiler_sena"' + (p.pago_estado === 'alquiler_sena' ? ' selected' : '') + '>Alquiler + seña del traslado</option>' +

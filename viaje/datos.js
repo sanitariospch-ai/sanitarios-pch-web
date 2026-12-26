@@ -57,7 +57,6 @@ const DATOS_BANCARIOS = {
   usd: { medio: 'BBVA · Cuenta en USD', cbu: '0170001544000061170751', alias: 'PERLA.LIMON.AMIGA', titular: 'Sonia Patricia Goldschmidt' },
 };
 
-const MAPA_ORIGEN = 'Aeroporto Internacional do Rio de Janeiro-Galeão (GIG), Rio de Janeiro, Brasil';
 const MAPA_QUERY = 'Rua das Conchas, Búzios, RJ, Brasil';
 
 const SPOTIFY_PLAYLIST_ID = '7azycKBsrAUJAChPi0zAY7';
