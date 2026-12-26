@@ -576,9 +576,7 @@
             pago_estado: pagoEstado, moneda_pagada: monedaPagada, monto_pagado: montoPagado,
           }).then(function (res) {
             if (res && res.ok) {
-              const aviso = item.querySelector('.pago-guardado');
-              aviso.hidden = false;
-              setTimeout(function () { aviso.hidden = true; }, 2000);
+              cargarPagos();
             } else {
               alert((res && res.error) || 'No se pudo guardar.');
             }
