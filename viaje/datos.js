@@ -27,7 +27,7 @@ const VUELOS = [
 ];
 
 const AIRBNB = {
-  direccion: 'Rua das Conchas, Casa 5 - Condomínio Kailua, Búzios, RJ, 28950-000, Brasil',
+  direccion: 'Rua das Conchas, 6, Casa 5 - Condomínio Kailua, Búzios, RJ, 28950-000, Brasil',
   checkin: { fecha: '12 de enero', hora: '16:00' },
   checkout: { fecha: '22 de enero', hora: '10:00' },
   link: 'https://www.airbnb.com.ar/trips/v1/1766965698319231471',
@@ -57,7 +57,7 @@ const DATOS_BANCARIOS = {
   usd: { medio: 'BBVA · Cuenta en USD', cbu: '0170001544000061170751', alias: 'PERLA.LIMON.AMIGA', titular: 'Sonia Patricia Goldschmidt' },
 };
 
-const MAPA_QUERY = 'Rua das Conchas, Búzios, RJ, Brasil';
+const MAPA_QUERY = 'Rua das Conchas, 6, Búzios, RJ, Brasil';
 
 const SPOTIFY_PLAYLIST_ID = '7azycKBsrAUJAChPi0zAY7';
 
