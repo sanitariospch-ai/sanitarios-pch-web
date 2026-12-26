@@ -195,8 +195,21 @@
       'https://www.google.com/maps?q=' + encodeURIComponent(MAPA_QUERY) + '&output=embed';
     document.getElementById('btnComoLlegar').href =
       'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(MAPA_QUERY);
-    document.getElementById('btnUber').href =
-      'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=' + encodeURIComponent(MAPA_QUERY);
+    const botonUber = document.getElementById('btnUber');
+    const textoUberOriginal = botonUber.textContent;
+    botonUber.addEventListener('click', function () {
+      function abrirUber() {
+        window.open('https://m.uber.com/ul/?action=setPickup&pickup=my_location', '_blank');
+      }
+      function avisarCopiado() {
+        botonUber.textContent = 'Dirección copiada ✓ (pegala en Uber)';
+        setTimeout(function () { botonUber.textContent = textoUberOriginal; }, 3500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(MAPA_QUERY).then(avisarCopiado).catch(function () {});
+      }
+      abrirUber();
+    });
     document.getElementById('spotifyIframe').src =
       'https://open.spotify.com/embed/playlist/' + encodeURIComponent(SPOTIFY_PLAYLIST_ID) + '?utm_source=generator';
     document.getElementById('spotifyIframe').height = 352;
