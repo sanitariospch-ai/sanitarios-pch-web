@@ -523,11 +523,12 @@
 
       cont.innerHTML = data.pagos.map(function (p) {
         const esYo = p.nombre === window.YO;
+        const puedeEditar = esYo || window.YO === ORGANIZADOR;
         const textoEstado = p.pago_estado === 'alquiler_completo' ? 'Alquiler + traslado completo' :
           (p.pago_estado === 'alquiler_sena' ? 'Alquiler + seña del traslado' : 'Pendiente');
         const chipEstado = '<span class="pago-chip' + (p.pago_estado ? ' ok' : '') + '">' + textoEstado + (p.pago_estado ? ' ✓' : '') + '</span>';
 
-        if (!esYo) {
+        if (!puedeEditar) {
           return (
             '<div class="pago-item">' +
             '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + '</span></div>' +
@@ -538,11 +539,11 @@
         }
 
         return (
-          '<div class="pago-item pago-item-propio">' +
-          '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + ' (vos)</span></div>' +
-          '<label>¿Qué pagaste?' +
+          '<div class="pago-item pago-item-editable" data-nombre="' + escapeHtml(p.nombre) + '">' +
+          '<div class="pago-item-nombre"><span>' + escapeHtml(p.nombre) + (esYo ? ' (vos)' : '') + '</span></div>' +
+          '<label>¿Qué pagó' + (esYo ? ' ' + escapeHtml(p.nombre) : 'aste') + '?' +
           '<select class="pago-estado-select">' +
-          '<option value=""' + (p.pago_estado ? '' : ' selected') + '>Todavía no pagué nada</option>' +
+          '<option value=""' + (p.pago_estado ? '' : ' selected') + '>Todavía no pagó nada</option>' +
           '<option value="alquiler_sena"' + (p.pago_estado === 'alquiler_sena' ? ' selected' : '') + '>Alquiler + seña del traslado</option>' +
           '<option value="alquiler_completo"' + (p.pago_estado === 'alquiler_completo' ? ' selected' : '') + '>Alquiler + traslado completo</option>' +
           '</select></label>' +
@@ -563,19 +564,19 @@
         );
       }).join('');
 
-      const propio = cont.querySelector('.pago-item-propio');
-      if (propio) {
-        activarFormatoMiles(propio.querySelector('.pago-monto-input'));
-        propio.querySelector('.btn-guardar-pago').addEventListener('click', function () {
-          const pagoEstado = propio.querySelector('.pago-estado-select').value;
-          const monedaPagada = propio.querySelector('.pago-moneda-select').value;
-          const montoPagado = limpiarMonto(propio.querySelector('.pago-monto-input').value);
+      cont.querySelectorAll('.pago-item-editable').forEach(function (item) {
+        activarFormatoMiles(item.querySelector('.pago-monto-input'));
+        item.querySelector('.btn-guardar-pago').addEventListener('click', function () {
+          const nombreObjetivo = item.getAttribute('data-nombre');
+          const pagoEstado = item.querySelector('.pago-estado-select').value;
+          const monedaPagada = item.querySelector('.pago-moneda-select').value;
+          const montoPagado = limpiarMonto(item.querySelector('.pago-monto-input').value);
           apiPost({
-            action: 'actualizar_pago', nombre: window.YO,
+            action: 'actualizar_pago', nombre: nombreObjetivo,
             pago_estado: pagoEstado, moneda_pagada: monedaPagada, monto_pagado: montoPagado,
           }).then(function (res) {
             if (res && res.ok) {
-              const aviso = propio.querySelector('.pago-guardado');
+              const aviso = item.querySelector('.pago-guardado');
               aviso.hidden = false;
               setTimeout(function () { aviso.hidden = true; }, 2000);
             } else {
@@ -583,7 +584,7 @@
             }
           });
         });
-      }
+      });
     });
   }
 
