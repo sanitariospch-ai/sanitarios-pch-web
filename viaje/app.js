@@ -363,16 +363,13 @@
       }
 
       lista.innerHTML = data.gastos.map(function (g) {
-        const puedeEditar = g.pagado_por === window.YO;
         return (
           '<div class="gasto-item" data-id="' + g.id + '" data-descripcion="' + escapeHtml(g.descripcion) + '" data-monto="' + g.monto + '" data-moneda="' + escapeHtml(g.moneda) + '" data-participantes="' + escapeHtml(g.participantes.join(',')) + '">' +
           '<div><strong class="gasto-desc-texto">' + escapeHtml(g.descripcion) + '</strong><br>' +
           '<span class="muted">Pagó ' + escapeHtml(g.pagado_por) + ' · entre ' + g.participantes.length + ' personas</span></div>' +
           '<div class="gasto-monto">' + formatMonto(g.monto, g.moneda) +
-          (puedeEditar ?
-            ' <button type="button" class="btn-editar-gasto" title="Editar">✎</button>' +
-            ' <button type="button" class="btn-borrar-gasto" title="Borrar">✕</button>'
-            : '') +
+          ' <button type="button" class="btn-editar-gasto" title="Editar">✎</button>' +
+          ' <button type="button" class="btn-borrar-gasto" title="Borrar">✕</button>' +
           '</div></div>'
         );
       }).join('');
