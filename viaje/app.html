@@ -55,16 +55,52 @@
 
     <section id="comidas" class="pagina">
       <h2>Comidas</h2>
-      <p class="muted">Elegí una opción y mirá cuánto comprar para cubrirla entre los 8.</p>
+      <p class="muted">Elegí una opción y mirá cuánto comprar para cubrirla entre los 8. Cualquiera puede agregar, editar o borrar.</p>
+
+      <form id="form-comida" class="card">
+        <input type="text" id="com-nombre" placeholder="Nombre (ej: Tarta de jamón y queso)" required>
+        <input type="text" id="com-nota" placeholder="Nota (ej: Sin cocinar / Requiere cocinar)">
+        <textarea id="com-ingredientes" rows="4" placeholder="Un ingrediente por línea" required></textarea>
+        <button type="submit" class="btn-guardar-dia">Agregar comida</button>
+      </form>
+
       <div id="comidas-lista" class="comidas-lista"></div>
     </section>
 
     <section id="pagos" class="pagina">
-      <h2>Pagos pendientes (alquiler y traslado)</h2>
-      <div id="pagos-info-card" class="card"></div>
-      <div id="pagos-bancarios-card" class="card"></div>
-      <p class="muted">Marcá acá lo que ya pagaste. Los demás ven tu estado pero no lo pueden editar.</p>
+      <h2>Traslado completo</h2>
+      <p class="muted">Quiénes ya pagaron el traslado completo por adelantado, y cuánto cubre Chapu allá por los demás.</p>
+      <div id="traslado-resumen" class="card"></div>
+
+      <h2>Estado de cada uno</h2>
+      <p class="muted">Marcá acá lo que ya pagaste. El organizador puede cargar el de cualquiera.</p>
       <div id="pagos-lista" class="pagos-lista"></div>
+
+      <h2>Cuentas bancarias</h2>
+      <p class="muted">Para cuando tengas que transferirle a alguien, acá tenés sus datos a mano.</p>
+      <div id="cuentas-lista" class="pagos-lista"></div>
+
+      <h3>Mis cuentas</h3>
+      <form id="form-cuenta" class="card">
+        <div class="form-row">
+          <label>Moneda
+            <select id="cuenta-moneda">
+              <option value="ARS">Pesos</option>
+              <option value="USD">Dólares</option>
+            </select>
+          </label>
+          <label>Banco / medio
+            <input type="text" id="cuenta-banco" placeholder="Ej: Mercado Pago, BBVA, Cocos" required>
+          </label>
+        </div>
+        <label>CVU / CBU
+          <input type="text" id="cuenta-cvu" placeholder="Opcional si cargás alias">
+        </label>
+        <label>Alias
+          <input type="text" id="cuenta-alias" placeholder="Opcional si cargás CVU/CBU">
+        </label>
+        <button type="submit" class="btn-guardar-dia">Agregar cuenta</button>
+      </form>
     </section>
 
     <section id="gastos" class="pagina">
