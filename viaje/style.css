@@ -218,6 +218,26 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 }
 .btn-borrar-cuenta:hover { color: var(--coral); }
 
+#form-cuenta { display: flex; flex-direction: column; gap: 10px; }
+#form-cuenta label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+#form-cuenta input, #form-cuenta select {
+  padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px; font: inherit; font-size: 14px;
+  background: var(--sand-card-2); color: var(--text);
+}
+#form-cuenta .btn-guardar-dia { align-self: flex-start; }
+
+/* ---- Secciones plegables (tipo acordeón) ---- */
+.seccion-colapsable { margin-bottom: 20px; }
+.seccion-colapsable summary {
+  cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+  font-family: "Poppins", "Inter", sans-serif; font-weight: 700; font-size: 19px; color: var(--text);
+}
+.seccion-colapsable summary::-webkit-details-marker { display: none; }
+.seccion-colapsable summary::after { content: '+'; color: var(--coral); font-size: 22px; font-weight: 700; flex: none; }
+.seccion-colapsable[open] summary::after { content: '–'; }
+.seccion-colapsable > p.muted { margin-top: 10px; }
+.seccion-colapsable > .pagos-lista { margin-top: 10px; }
+
 /* ---- Música ---- */
 .spotify-wrap iframe { display: block; border: none; width: 100%; }
 
