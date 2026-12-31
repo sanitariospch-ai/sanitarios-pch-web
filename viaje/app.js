@@ -196,14 +196,14 @@
     document.getElementById('btnComoLlegar').href =
       'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(MAPA_QUERY);
     const botonUber = document.getElementById('btnUber');
-    const textoUberOriginal = botonUber.textContent;
+    const avisoUber = document.getElementById('avisoUber');
     botonUber.addEventListener('click', function () {
       function abrirUber() {
         window.open('https://m.uber.com/ul/?action=setPickup&pickup=my_location', '_blank');
       }
       function avisarCopiado() {
-        botonUber.textContent = 'Dirección copiada ✓ (pegala en Uber)';
-        setTimeout(function () { botonUber.textContent = textoUberOriginal; }, 3500);
+        avisoUber.hidden = false;
+        setTimeout(function () { avisoUber.hidden = true; }, 3500);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(MAPA_QUERY).then(avisarCopiado).catch(function () {});
