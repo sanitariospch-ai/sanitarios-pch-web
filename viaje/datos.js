@@ -47,38 +47,12 @@ const TRASLADO = {
   ],
 };
 
-// Pagos pendientes por persona, a confirmar con el organizador (al 28/12).
+// Montos de referencia por persona para el traslado/alquiler, usados en
+// la sección Pagos (las cuentas bancarias ahora las carga cada uno).
 const PAGO_ALQUILER_PP = { monto: 164, moneda: 'USD', vencimiento: '28 de diciembre' };
 const PAGO_SENA_TRASLADO_PP = { monto: 19304, moneda: 'ARS' };
 const PAGO_TRASLADO_COMPLETO_USD_PP = { monto: 40, moneda: 'USD' };
 
-const DATOS_BANCARIOS = {
-  ars: { medio: 'Cuenta en pesos (Cocos)', cvu: '0000053600000048037060', cuil: '20-47347855-3', titular: 'Facundo Damián Martínez' },
-  usd: { medio: 'BBVA · Cuenta en USD', cbu: '0170001544000061170751', alias: 'PERLA.LIMON.AMIGA', titular: 'Sonia Patricia Goldschmidt' },
-};
-
 const MAPA_QUERY = 'Rua das Conchas, 6, Búzios, RJ, Brasil';
 
 const SPOTIFY_PLAYLIST_ID = '7azycKBsrAUJAChPi0zAY7';
-
-// Catálogo de comidas: para cada una, qué comprar para cubrir a las 8
-// personas (4 mujeres, 4 varones, comen bien). Son estimados para ir al
-// súper con una idea clara, no una receta exacta.
-const COMIDAS = [
-  { nombre: 'Sándwiches de jamón y queso', nota: 'Sin cocinar', compras: ['2 paquetes de pan lactal (o 2 baguettes grandes)', '500 g de jamón cocido', '500 g de queso de máquina', '1 pote de manteca o mayonesa'] },
-  { nombre: 'Sándwiches de salame y queso', nota: 'Sin cocinar', compras: ['2 paquetes de pan lactal (o 2 baguettes grandes)', '400 g de salame fileteado', '400 g de queso de máquina', '1 pote de manteca o mayonesa'] },
-  { nombre: 'Sándwiches de jamón, queso y tomate', nota: 'Sin cocinar', compras: ['2 paquetes de pan lactal (o 2 baguettes grandes)', '500 g de jamón cocido', '500 g de queso de máquina', '4-5 tomates', '1 pote de manteca o mayonesa'] },
-  { nombre: 'Sándwiches de pollo', nota: 'Sin cocinar (pollo ya cocido/fiambre)', compras: ['2 paquetes de pan lactal (o 2 baguettes grandes)', '600-800 g de pollo cocido desmenuzado o fiambre de pollo', '1 pote de mayonesa', 'Lechuga (opcional)'] },
-  { nombre: 'Sándwiches de milanesa', nota: 'Milanesas ya hechas (rotisería o congeladas)', compras: ['2 paquetes de pan (tipo flauta, 1 por persona)', '8-10 milanesas de carne o pollo', 'Lechuga y tomate', '1 pote de mayonesa'] },
-  { nombre: 'Rapiditas de jamón y queso', nota: 'Congeladas, al horno', compras: ['3 cajas de Rapiditas de jamón y queso (~15-20 u. c/u)'] },
-  { nombre: 'Empanadas', nota: 'Compradas (rotisería o congeladas)', compras: ['36-40 empanadas (4-5 por persona)', 'Variar gustos: carne, jamón y queso, verdura'] },
-  { nombre: 'Pizza', nota: 'Congelada o por porción', compras: ['5-6 pizzas grandes congeladas (o 20-24 porciones si se compran por porción)'] },
-  { nombre: 'Nuggets o patitas de pollo con papas noisette', nota: 'Al horno', compras: ['2 bolsas grandes de nuggets o patitas de pollo (~1 kg)', '2 bolsas de papas noisette (~1 kg)', 'Ketchup y mostaza'] },
-  { nombre: 'Fideos con tuco y queso rallado', nota: 'Requiere cocinar', compras: ['1,2-1,5 kg de fideos secos', '2-3 frascos grandes de salsa/tuco', '200-300 g de queso rallado', '500 g de carne picada (opcional, para la salsa)'] },
-  { nombre: 'Fideos con crema y jamón', nota: 'Requiere cocinar', compras: ['1,2-1,5 kg de fideos secos', '2 cajas de crema de leche (~1 litro total)', '400 g de jamón cocido en cubos', 'Queso rallado'] },
-  { nombre: 'Hamburguesas con papas fritas', nota: 'Requiere cocinar/freír', compras: ['16 medallones de hamburguesa (2 por persona)', '16 panes de hamburguesa', '1 paquete de queso en fetas', 'Lechuga, tomate y cebolla', '2 kg de papas congeladas', 'Ketchup, mostaza y mayonesa'] },
-  { nombre: 'Arroz con atún', nota: 'Requiere cocinar', compras: ['1 kg de arroz', '6-8 latas de atún', '1 cebolla', '2 latas de choclo o arvejas (opcional)', 'Aceite y condimentos'] },
-  { nombre: 'Salchichas con puré', nota: 'Requiere cocinar', compras: ['2 paquetes grandes de salchichas (16 u., 2 por persona)', '2 kg de papas (o 4 cajas de puré instantáneo)', 'Manteca y leche para el puré'] },
-  { nombre: 'Milanesas con ensalada', nota: 'Milanesas ya hechas o para freír', compras: ['16 milanesas de carne o pollo (2 por persona)', 'Lechuga, tomate y cebolla', 'Limón'] },
-  { nombre: 'Tarta de jamón y queso', nota: 'Masa comprada (prearmada)', compras: ['3-4 tartas grandes de jamón y queso, con masa comprada (prearmada), listas para horno'] },
-];

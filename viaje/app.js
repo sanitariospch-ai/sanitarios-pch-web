@@ -217,16 +217,94 @@
 
   // ---------- Comidas ----------
 
-  function renderComidas() {
-    const html = COMIDAS.map(function (c) {
-      return (
-        '<details class="comida-item">' +
-        '<summary><span>' + escapeHtml(c.nombre) + '</span><span class="comida-nota">' + escapeHtml(c.nota) + '</span></summary>' +
-        '<ul>' + c.compras.map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul>' +
-        '</details>'
-      );
-    }).join('');
-    document.getElementById('comidas-lista').innerHTML = html;
+  function inicializarFormularioComida() {
+    document.getElementById('form-comida').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nombre = document.getElementById('com-nombre').value;
+      const nota = document.getElementById('com-nota').value;
+      const ingredientes = document.getElementById('com-ingredientes').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      apiPost({
+        action: 'agregar_comida', nombre: nombre, nota: nota, ingredientes: ingredientes, actualizado_por: window.YO,
+      }).then(function (res) {
+        if (res && res.ok) {
+          document.getElementById('form-comida').reset();
+          cargarComidas();
+        } else {
+          alert((res && res.error) || 'No se pudo agregar la comida.');
+        }
+      });
+    });
+  }
+
+  function cargarComidas() {
+    const cont = document.getElementById('comidas-lista');
+    if (sinSync()) {
+      cont.innerHTML = '<p class="muted">La sincronización de comidas todavía no está configurada.</p>';
+      return;
+    }
+    cont.innerHTML = '<p class="muted">Cargando…</p>';
+    apiGet('comidas').then(function (data) {
+      if (!data || !data.comidas) {
+        cont.innerHTML = '<p class="error">No se pudieron cargar las comidas.</p>';
+        return;
+      }
+
+      cont.innerHTML = data.comidas.map(function (c) {
+        return (
+          '<details class="comida-item" data-id="' + c.id + '">' +
+          '<summary><span>' + escapeHtml(c.nombre) + '</span><span class="comida-nota">' + escapeHtml(c.nota) + '</span></summary>' +
+          '<ul>' + c.ingredientes.map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul>' +
+          '<div class="comida-acciones">' +
+          '<button type="button" class="btn-editar-comida">Editar</button>' +
+          '<button type="button" class="btn-borrar-comida">Borrar</button>' +
+          '</div></details>'
+        );
+      }).join('');
+
+      cont.querySelectorAll('.btn-borrar-comida').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!confirm('¿Borrar esta comida?')) return;
+          const id = btn.closest('.comida-item').getAttribute('data-id');
+          apiPost({ action: 'borrar_comida', id: Number(id) }).then(function (res) {
+            if (res && res.ok) cargarComidas();
+            else alert((res && res.error) || 'No se pudo borrar.');
+          });
+        });
+      });
+
+      cont.querySelectorAll('.btn-editar-comida').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const item = btn.closest('.comida-item');
+          const id = item.getAttribute('data-id');
+          const c = data.comidas.find(function (x) { return String(x.id) === String(id); });
+
+          item.open = true;
+          item.innerHTML =
+            '<summary>Editando: ' + escapeHtml(c.nombre) + '</summary>' +
+            '<div class="comida-edit-form">' +
+            '<input type="text" class="comida-edit-nombre" placeholder="Nombre" value="' + escapeHtml(c.nombre) + '">' +
+            '<input type="text" class="comida-edit-nota" placeholder="Nota" value="' + escapeHtml(c.nota) + '">' +
+            '<textarea class="comida-edit-ingredientes" rows="5" placeholder="Un ingrediente por línea">' + escapeHtml(c.ingredientes.join('\n')) + '</textarea>' +
+            '<div class="dia-footer">' +
+            '<button type="button" class="btn-guardar-dia btn-guardar-comida">Guardar</button>' +
+            '<button type="button" class="link-muted btn-cancelar-comida" style="background:none;border:none;cursor:pointer;font:inherit;">Cancelar</button>' +
+            '</div></div>';
+
+          item.querySelector('.btn-cancelar-comida').addEventListener('click', cargarComidas);
+          item.querySelector('.btn-guardar-comida').addEventListener('click', function () {
+            const nombre = item.querySelector('.comida-edit-nombre').value;
+            const nota = item.querySelector('.comida-edit-nota').value;
+            const ingredientes = item.querySelector('.comida-edit-ingredientes').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+            apiPost({
+              action: 'editar_comida', id: Number(id), nombre: nombre, nota: nota, ingredientes: ingredientes, actualizado_por: window.YO,
+            }).then(function (res) {
+              if (res && res.ok) cargarComidas();
+              else alert((res && res.error) || 'No se pudo guardar.');
+            });
+          });
+        });
+      });
+    });
   }
 
   // ---------- Itinerario ----------
@@ -482,43 +560,15 @@
 
   // ---------- Pagos pendientes ----------
 
-  function renderPagosInfo(cotizacion) {
-    const usdArs = cotizacion && cotizacion.usd_ars;
-    const equivalenteAlquiler = usdArs ? '<br><span class="muted">≈ ' + formatMonto(PAGO_ALQUILER_PP.monto * usdArs, 'ARS') + ' si pagás en pesos</span>' : '';
-    const equivalenteCombinado = usdArs ? '<br><span class="muted">≈ ' + formatMonto((PAGO_ALQUILER_PP.monto + PAGO_TRASLADO_COMPLETO_USD_PP.monto) * usdArs, 'ARS') + ' si pagás en pesos</span>' : '';
-    const filaAlquilerMasSena = usdArs ?
-      '<tr><td>Si pagás todo en pesos (alquiler + seña del traslado)</td><td><strong>' + formatMonto(PAGO_ALQUILER_PP.monto * usdArs + PAGO_SENA_TRASLADO_PP.monto, 'ARS') + ' c/u</strong></td></tr>' : '';
+  function renderTrasladoResumen(pagos) {
+    const pagaronCompleto = pagos.filter(function (p) { return p.pago_estado === 'alquiler_completo'; });
+    const noPagaron = pagos.filter(function (p) { return p.pago_estado !== 'alquiler_completo'; });
+    const totalCubreChapu = noPagaron.length * PAGO_TRASLADO_COMPLETO_USD_PP.monto;
 
-    document.getElementById('pagos-info-card').innerHTML =
-      '<table class="cost-table">' +
-      '<tr><td>Resto del alquiler (vence el ' + escapeHtml(PAGO_ALQUILER_PP.vencimiento) + ')</td><td>' + formatMonto(PAGO_ALQUILER_PP.monto, PAGO_ALQUILER_PP.moneda) + ' c/u' + equivalenteAlquiler + '</td></tr>' +
-      '<tr><td>Seña del traslado (ya adelantada por el organizador)</td><td>' + formatMonto(PAGO_SENA_TRASLADO_PP.monto, PAGO_SENA_TRASLADO_PP.moneda) + ' c/u</td></tr>' +
-      '<tr><td>Alternativa: todo por adelantado en USD (' + formatMonto(PAGO_ALQUILER_PP.monto, 'USD') + ' alquiler + ' + formatMonto(PAGO_TRASLADO_COMPLETO_USD_PP.monto, 'USD') + ' traslado)</td><td><strong>' + formatMonto(PAGO_ALQUILER_PP.monto + PAGO_TRASLADO_COMPLETO_USD_PP.monto, 'USD') + ' c/u</strong>' + equivalenteCombinado + '</td></tr>' +
-      filaAlquilerMasSena +
-      '</table>';
-
-    document.getElementById('pagos-bancarios-card').innerHTML =
-      '<div class="banco-bloque">' +
-      '<strong>' + escapeHtml(DATOS_BANCARIOS.ars.medio) + '</strong>' +
-      '<p class="muted">Para la seña del traslado, o el alquiler/traslado completo en pesos, al valor de la cotización</p>' +
-      '<p>CVU: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.cvu) + '</strong></p>' +
-      '<p>CUIL: <strong>' + escapeHtml(DATOS_BANCARIOS.ars.cuil) + '</strong></p>' +
-      '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.ars.titular) + '</p>' +
-      '</div>' +
-      '<div class="banco-separador"></div>' +
-      '<div class="banco-bloque">' +
-      '<strong>' + escapeHtml(DATOS_BANCARIOS.usd.medio) + '</strong>' +
-      '<p>CBU: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.cbu) + '</strong></p>' +
-      '<p>Alias: <strong>' + escapeHtml(DATOS_BANCARIOS.usd.alias) + '</strong></p>' +
-      '<p class="muted">' + escapeHtml(DATOS_BANCARIOS.usd.titular) + '</p>' +
-      '</div>';
-  }
-
-  function cargarCotizacionParaPagos() {
-    if (sinSync()) return;
-    apiGet('cotizacion').then(function (data) {
-      renderPagosInfo(data && data.cotizacion);
-    });
+    document.getElementById('traslado-resumen').innerHTML =
+      '<p><strong>Pagaron el traslado completo:</strong> ' + (pagaronCompleto.length ? pagaronCompleto.map(function (p) { return escapeHtml(p.nombre); }).join(', ') : 'nadie todavía') + '</p>' +
+      '<p><strong>Lo pagan allá (Chapu lo cubre con su cuenta):</strong> ' + (noPagaron.length ? noPagaron.map(function (p) { return escapeHtml(p.nombre); }).join(', ') : 'nadie') + '</p>' +
+      '<p><strong>Total que cubre Chapu allá:</strong> ' + formatMonto(totalCubreChapu, 'USD') + '</p>';
   }
 
   function cargarPagos() {
@@ -534,6 +584,8 @@
         return;
       }
 
+      renderTrasladoResumen(data.pagos);
+
       cont.innerHTML = data.pagos.map(function (p) {
         const esYo = p.nombre === window.YO;
         const puedeEditar = esYo || window.YO === ORGANIZADOR;
@@ -546,7 +598,11 @@
         } else if (p.pago_estado === 'alquiler_sena') {
           textoEstado = 'Alquiler + seña ✓';
           esOk = true;
-          nota = '<span class="muted"> (paga el traslado allá)</span>';
+          nota = '<span class="muted"> (paga el resto del traslado allá)</span>';
+        } else if (p.pago_estado === 'alquiler_sin_sena') {
+          textoEstado = 'Alquiler ✓';
+          esOk = true;
+          nota = '<span class="muted"> (paga el traslado completo allá)</span>';
         }
         const chipEstado = '<span class="pago-chip' + (esOk ? ' ok' : '') + '">' + textoEstado + '</span>' + nota;
 
@@ -576,6 +632,7 @@
             '<option value=""' + (p.pago_estado ? '' : ' selected') + '>Todavía no pagó nada</option>' +
             '<option value="alquiler_sena"' + (p.pago_estado === 'alquiler_sena' ? ' selected' : '') + '>Alquiler + seña del traslado</option>' +
             '<option value="alquiler_completo"' + (p.pago_estado === 'alquiler_completo' ? ' selected' : '') + '>Alquiler + traslado completo</option>' +
+            '<option value="alquiler_sin_sena"' + (p.pago_estado === 'alquiler_sin_sena' ? ' selected' : '') + '>Alquiler (sin seña del traslado)</option>' +
             '</select></label>' +
             '<div class="form-row">' +
             '<label>¿En qué moneda?' +
@@ -611,19 +668,94 @@
     });
   }
 
+  // ---------- Cuentas bancarias ----------
+
+  function inicializarFormularioCuenta() {
+    document.getElementById('form-cuenta').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const moneda = document.getElementById('cuenta-moneda').value;
+      const bancoMedio = document.getElementById('cuenta-banco').value;
+      const cvuCbu = document.getElementById('cuenta-cvu').value;
+      const alias = document.getElementById('cuenta-alias').value;
+      apiPost({
+        action: 'agregar_cuenta', nombre: window.YO,
+        moneda: moneda, banco_medio: bancoMedio, cvu_cbu: cvuCbu, alias: alias,
+      }).then(function (res) {
+        if (res && res.ok) {
+          document.getElementById('form-cuenta').reset();
+          cargarCuentas();
+        } else {
+          alert((res && res.error) || 'No se pudo agregar la cuenta.');
+        }
+      });
+    });
+  }
+
+  function cargarCuentas() {
+    const cont = document.getElementById('cuentas-lista');
+    if (sinSync()) {
+      cont.innerHTML = '<p class="muted">La sincronización de cuentas todavía no está configurada.</p>';
+      return;
+    }
+    cont.innerHTML = '<p class="muted">Cargando…</p>';
+    apiGet('cuentas').then(function (data) {
+      if (!data || !data.cuentas) {
+        cont.innerHTML = '<p class="error">No se pudieron cargar las cuentas.</p>';
+        return;
+      }
+
+      const porPersona = {};
+      GRUPO.forEach(function (n) { porPersona[n] = []; });
+      data.cuentas.forEach(function (c) { if (porPersona[c.nombre]) porPersona[c.nombre].push(c); });
+
+      cont.innerHTML = GRUPO.map(function (nombre) {
+        const cuentas = porPersona[nombre];
+        const esYo = nombre === window.YO;
+        return (
+          '<div class="pago-item">' +
+          '<div class="pago-item-nombre"><span>' + escapeHtml(nombre) + (esYo ? ' (vos)' : '') + '</span></div>' +
+          (cuentas.length === 0 ? '<p class="muted">Todavía no cargó ninguna cuenta.</p>' :
+            cuentas.map(function (c) {
+              return (
+                '<div class="cuenta-item" data-id="' + c.id + '">' +
+                '<strong>' + escapeHtml(c.moneda === 'ARS' ? 'Pesos' : 'Dólares') + ' · ' + escapeHtml(c.banco_medio) + '</strong>' +
+                (c.cvu_cbu ? '<p>CVU/CBU: <strong>' + escapeHtml(c.cvu_cbu) + '</strong></p>' : '') +
+                (c.alias ? '<p>Alias: <strong>' + escapeHtml(c.alias) + '</strong></p>' : '') +
+                (esYo ? '<button type="button" class="btn-borrar-cuenta" data-id="' + c.id + '">✕ Borrar</button>' : '') +
+                '</div>'
+              );
+            }).join('')
+          ) +
+          '</div>'
+        );
+      }).join('');
+
+      cont.querySelectorAll('.btn-borrar-cuenta').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!confirm('¿Borrar esta cuenta?')) return;
+          apiPost({ action: 'borrar_cuenta', id: Number(btn.getAttribute('data-id')), nombre: window.YO }).then(function (res) {
+            if (res && res.ok) cargarCuentas();
+            else alert((res && res.error) || 'No se pudo borrar.');
+          });
+        });
+      });
+    });
+  }
+
   // ---------- Arranque ----------
 
   function arrancarApp() {
     renderResumen();
     renderMapaYMusica();
-    renderComidas();
+    inicializarFormularioComida();
+    cargarComidas();
     cargarItinerario();
     iniciarCotizacion();
     inicializarFormularioGasto();
     cargarGastos();
-    renderPagosInfo(null);
-    cargarCotizacionParaPagos();
     cargarPagos();
+    inicializarFormularioCuenta();
+    cargarCuentas();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
