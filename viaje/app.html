@@ -42,9 +42,14 @@
         <iframe id="mapaIframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       <div class="mapa-botones">
-        <a id="btnComoLlegar" class="btn-secondary" target="_blank" rel="noopener">Cómo llegar (Google Maps)</a>
-        <button type="button" id="btnUber" class="btn-secondary">Pedir Uber hasta acá</button>
+        <a id="btnComoLlegar" class="btn-secondary btn-logo" target="_blank" rel="noopener" aria-label="Cómo llegar (Google Maps)">
+          <img src="img/google-maps-logo.webp" alt="Cómo llegar (Google Maps)">
+        </a>
+        <button type="button" id="btnUber" class="btn-secondary btn-logo" aria-label="Pedir Uber hasta acá">
+          <img src="img/uber-logo.png" alt="Pedir Uber hasta acá">
+        </button>
       </div>
+      <p id="avisoUber" class="muted" style="text-align:center;" hidden>Dirección copiada ✓ (pegala en Uber)</p>
     </section>
 
     <section id="itinerario" class="pagina">
